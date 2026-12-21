@@ -1,7 +1,9 @@
+import request from 'supertest';
+import {createApp} from '../server/app';
 import {expect, it} from 'vitest';
 import {createAccount, verifyPassword} from '../server/auth';
 import {openDatabase} from '../server/db';
-import {assertDemoDatabase, seedDemoUsers} from '../server/demo-fixtures';
+import {assertDemoDatabase, DEMO_PASSWORD, seedDemoUsers} from '../server/demo-fixtures';
 import {currentQuarter, getAchievements, getTitleBoard} from '../server/progression';
 
 it('refuses production and ordinary member database paths', () => {
@@ -34,6 +36,26 @@ it('seeds varied demo cases idempotently without replacing existing admin creden
     expect(board.categories.find(x => x.id === 'purple')!.standings.filter(x => x.rank === 1)).toHaveLength(2);
     const rookie = (await db.prepare("SELECT id FROM users WHERE username='test.rookie'").get()) as {id: string};
     expect((await getAchievements(db, rookie.id)).achievements.some(x => x.earned)).toBe(false);
+    const agent = request.agent(
+      createApp({db, origin: 'http://localhost:4173', secureCookies: false, trustProxy: false})
+    );
+    await agent
+      .post('/api/auth/login')
+      .set('Origin', 'http://localhost:4173')
+      .send({username: 'test.aiden', password: DEMO_PASSWORD});
+    const visits = (await agent.get('/api/me/climbing')).body.visits as {id: string; meetupId: string | null}[];
+    expect(visits.every(v => !v.id.includes('/'))).toBe(true);
+    const linked = visits.find(v => v.meetupId)!;
+    expect(linked.meetupId!.includes('/')).toBe(false);
+    expect((await agent.get(`/api/meetups/${linked.meetupId}`)).status).toBe(200);
+    expect(
+      (
+        await agent
+          .put(`/api/meetups/${linked.meetupId}/result`)
+          .set('Origin', 'http://localhost:4173')
+          .send({sends: []})
+      ).status
+    ).toBe(200);
   } finally {
     db.close();
   }

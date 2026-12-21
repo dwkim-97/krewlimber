@@ -1,4 +1,3 @@
-import {LEVELS, levelLabel} from '@/consts/levels';
 import {ROLE_LABELS} from '@/consts/roles';
 import {Check, KeyRound, ShieldCheck} from 'lucide-react';
 import {useSearchParams} from 'react-router-dom';
@@ -127,16 +126,6 @@ function AdminMembers() {
                     <option value="member">회원</option>
                     <option value="staff">운영진</option>
                     <option value="admin">관리자</option>
-                  </select>
-                </label>
-                <label>
-                  레벨
-                  <select name="level" defaultValue={member.level ?? 0}>
-                    {LEVELS.map(l => (
-                      <option key={l.value} value={l.value}>
-                        {levelLabel(l.value)}
-                      </option>
-                    ))}
                   </select>
                 </label>
                 <label className="reason-field">

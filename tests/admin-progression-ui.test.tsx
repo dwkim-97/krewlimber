@@ -38,7 +38,5 @@ it('can load an unrecorded past quarter on a fresh database', async () => {
   fireEvent.change(year, {target: {value: '2025'}});
   fireEvent.change(screen.getByLabelText('활동 기록 분기'), {target: {value: '2'}});
   fireEvent.click(screen.getByRole('button', {name: '분기 조회'}));
-  await waitFor(() =>
-    expect((screen.getByRole('spinbutton', {name: /클라이밍 참여/}) as HTMLInputElement).value).toBe('7')
-  );
+  await waitFor(() => expect(screen.getByText('7 회')).toBeTruthy());
 });

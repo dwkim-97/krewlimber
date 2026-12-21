@@ -3,7 +3,7 @@ import request from 'supertest';
 import {openDatabase} from '../server/db';
 import {createAccount} from '../server/auth';
 import {createApp} from '../server/app';
-import {setActivityCounts} from '../server/progression';
+import {seedDemoActivity as recordActivity} from '../server/demo-records';
 it('reads persisted achievements from pre-existing member history', async () => {
   const db = openDatabase(':memory:'),
     origin = 'http://localhost:4173';
@@ -15,7 +15,7 @@ it('reads persisted achievements from pre-existing member history', async () => 
       role: 'member',
       status: 'approved',
     });
-    await setActivityCounts(db, old.id, '2026-Q4', {
+    await recordActivity(db, old.id, '2026-Q4', {
       participation: 15,
       hosted: 0,
       attended: 0,

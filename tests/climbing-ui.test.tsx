@@ -24,11 +24,9 @@ it('keeps date, counts and memo after a failed save so a member can retry', asyn
           ],
         })
       );
-    if (url === '/api/me/level')
+    if (url === '/api/me/climbing-summary')
       return new Response(
         JSON.stringify({
-          level: 0,
-
           inputs: {visits: 0, sends: 0, gyms: 0, earnedAchievements: [], byGrade: []},
         })
       );

@@ -1,6 +1,7 @@
 import {mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
+import sharp from 'sharp';
 import {ApiError} from './errors';
 
 export interface ImageStorage {
@@ -63,4 +64,29 @@ export function supabaseImageStorage(environment: NodeJS.ProcessEnv = process.en
       return Buffer.from(await response.arrayBuffer());
     },
   };
+}
+
+export async function prepareImage(body: unknown): Promise<{filename: string; bytes: Buffer}> {
+  if (!Buffer.isBuffer(body) || body.length === 0) throw new ApiError(400, '이미지 파일을 선택해주세요.');
+  let bytes: Buffer;
+  try {
+    const source = sharp(body, {limitInputPixels: 25000000, failOn: 'warning'});
+    const metadata = await source.metadata();
+    if (!['jpeg', 'png', 'webp'].includes(metadata.format)) throw new Error('Unsupported image');
+    bytes = await source
+      .rotate()
+      .resize(1800, 1800, {fit: 'inside', withoutEnlargement: true})
+      .webp({quality: 85})
+      .toBuffer();
+  } catch {
+    throw new ApiError(400, '이미지를 읽을 수 없습니다. 2,500만 화소 이하의 JPG, PNG, WebP 파일을 선택해주세요.');
+  }
+  const filename = `${createHash('sha256').update(bytes).digest('hex')}.webp`;
+  return {filename, bytes};
+}
+
+export async function storeImage(body: unknown, storage: ImageStorage): Promise<string> {
+  const {filename, bytes} = await prepareImage(body);
+  await storage.put(filename, bytes);
+  return `/api/market/images/${filename}`;
 }

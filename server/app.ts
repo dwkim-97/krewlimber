@@ -30,6 +30,7 @@ import {registerClimbingRoutes} from './climbing-routes';
 import {registerNoticeRoutes} from './notice-routes';
 import {registerMarketRoutes} from './market-routes';
 import type {ImageStorage} from './image-storage';
+import {registerMeetupRoutes} from './meetup-routes';
 import {registerMarketImageRoutes} from './market-images';
 import {
   usernameSchema as username,
@@ -94,6 +95,7 @@ export function createApp({
       strictTransportSecurity: secureCookies ? undefined : false,
     })
   );
+  app.use('/api/meetups/:id/finish', express.json({limit: '128kb'}));
   app.use(express.json({limit: '16kb'}));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -260,7 +262,7 @@ export function createApp({
     await requireMember(req);
     const members = (await db
       .prepare(
-        "SELECT u.id,u.fullName,u.nickname,u.instagramUrl,u.bio,u.location,u.gym,u.grade,u.level,u.role,u.createdAt,COALESCE((SELECT SUM(l.amount) FROM pointLedger l WHERE l.userId=u.id),0) AS points FROM users u WHERE u.status='approved' ORDER BY u.nickname COLLATE NOCASE,u.id"
+        "SELECT u.id,u.fullName,u.nickname,u.instagramUrl,u.bio,u.location,u.gym,u.grade,u.role,u.createdAt,COALESCE((SELECT SUM(l.amount) FROM pointLedger l WHERE l.userId=u.id),0) AS points FROM users u WHERE u.status='approved' ORDER BY u.nickname COLLATE NOCASE,u.id"
       )
       .all()) as unknown as (MemberProfile & {role: User['role']; points: number})[];
     res.json({members: await decorateMembers(db, members, currentQuarter(new Date()))});
@@ -268,6 +270,7 @@ export function createApp({
   registerBingoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, secureCookies);
   registerGymComments(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerClimbingRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
+  registerMeetupRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, uploadsDir, imageStorage);
   registerNoticeRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerMarketRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerMarketImageRoutes(app, uploadsDir, {member: requireMember, admin: requireAdmin, audit}, imageStorage);
@@ -290,10 +293,6 @@ export function createApp({
       .object({
         status: z.enum(['pending', 'approved', 'rejected', 'suspended']),
         role: z.enum(['member', 'staff', 'admin']),
-        level: z
-          .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
-          .pipe(z.number().int().min(0).max(11))
-          .optional(),
         reason: z.string().trim().max(200),
       })
       .parse(req.body);
@@ -315,13 +314,11 @@ export function createApp({
           .get()) as {n: number};
         if (count.n <= 1) throw new ApiError(409, '최소 한 명의 관리자가 필요합니다.');
       }
-      await db
-        .prepare('UPDATE users SET role = ?, status = ?, level = ? WHERE id = ?')
-        .run(input.role, input.status, input.level ?? target.level ?? 0, target.id);
+      await db.prepare('UPDATE users SET role = ?, status = ? WHERE id = ?').run(input.role, input.status, target.id);
       if (input.status !== 'approved' || input.role !== target.role)
         await db.prepare('DELETE FROM sessions WHERE userId = ?').run(target.id);
       await audit(actor.id, target.id, 'membership.update', {
-        before: {role: target.role, status: target.status, level: target.level},
+        before: {role: target.role, status: target.status},
         after: input,
       });
     });
