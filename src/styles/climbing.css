@@ -971,3 +971,37 @@
   cursor: default;
   opacity: 0.45;
 }
+
+.gym-discovery {
+  margin-bottom: 24px;
+}
+.gym-discovery-form {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 2fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.gym-discovery-form label {
+  margin: 0;
+  min-width: 0;
+}
+.gym-discovery-form input,
+.gym-discovery-form select,
+.gym-discovery-form button {
+  min-height: 44px;
+}
+.gym-discovery-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .gym-discovery-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .gym-discovery-form label:first-child {
+    grid-column: 1 / -1;
+  }
+}

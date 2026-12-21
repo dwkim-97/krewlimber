@@ -7,6 +7,8 @@ import type {BoardAuthorization} from './board-auth';
 import {ApiError} from './errors';
 import {clearUnearnedFeaturedAchievement, getAchievements} from './progression';
 import {gymIdentity, gymDisplayName} from '../src/consts/gym-identity';
+import {kakaoDirectorySearch} from './gym-directory';
+import {registerGymDirectoryRoutes} from './gym-directory-routes';
 
 const text = z.string().trim().min(1).max(100);
 const gradeSchema = z.object({name: z.string().trim().min(1).max(30), color: z.string().regex(/^#[0-9a-fA-F]{6}$/)});
@@ -50,6 +52,8 @@ const visitSchema = z
   })
   .refine(x => new Set(x.sends.map(s => s.gradeId)).size === x.sends.length, '같은 난이도는 한 번만 입력해주세요.');
 export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAuthorization) {
+  const directoryKey = process.env.KAKAO_REST_API_KEY?.trim() ?? '';
+  registerGymDirectoryRoutes(app, db, auth, kakaoDirectorySearch(directoryKey, fetch), Boolean(directoryKey));
   async function catalog() {
     const gyms = await db
       .prepare('SELECT id,name,brandName,branchName,address,latitude,longitude,placeId FROM gyms ORDER BY name')
