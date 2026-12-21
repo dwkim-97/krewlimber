@@ -40,6 +40,9 @@ export interface PointEntry {
   createdAt: string;
 }
 export interface Wallet {
+  total: number;
+  page: number;
+  pageSize: number;
   balance: number;
   entries: PointEntry[];
 }
