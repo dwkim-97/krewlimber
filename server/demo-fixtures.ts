@@ -1,3 +1,4 @@
+import {seedDemoActivity} from './demo-records';
 import {existsSync, realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {basename, dirname, resolve} from 'node:path';
@@ -6,7 +7,7 @@ import type {ActivityCounts, Grade, MemberStatus, Role} from '../src/types';
 import {EMPTY_COUNTS} from '../src/consts/progression';
 import {createAccount} from './auth';
 import {transaction} from './database';
-import {currentQuarter, getAchievements, setActivityCounts, setFeaturedAchievement} from './progression';
+import {currentQuarter, getAchievements, setFeaturedAchievement} from './progression';
 
 export const DEMO_PASSWORD = 'Krew-Test-2026!';
 interface DemoUser {
@@ -140,6 +141,7 @@ export async function seedDemoUsers(db: Database) {
   const quarter = currentQuarter(new Date());
   const [year, part] = quarter.split('-Q');
   const previous = Number(part) === 1 ? `${Number(year) - 1}-Q4` : `${year}-Q${Number(part) - 1}`;
+  const accounts = new Map<string, {id: string}>();
   for (const fixture of fixtures) {
     const existing = (await db.prepare('SELECT id FROM users WHERE username=?').get(fixture.username)) as
       {id: string} | undefined;
@@ -152,6 +154,10 @@ export async function seedDemoUsers(db: Database) {
         role: fixture.role,
         status: fixture.status,
       }));
+    accounts.set(fixture.username, user);
+  }
+  for (const fixture of fixtures) {
+    const user = accounts.get(fixture.username)!;
     await transaction(db, async () => {
       await db
         .prepare('UPDATE users SET nickname=?,grade=?,bio=?,location=?,gym=? WHERE id=?')
@@ -163,8 +169,8 @@ export async function seedDemoUsers(db: Database) {
           '더클라임 · 테스트',
           user.id
         );
-      await setActivityCounts(db, user.id, previous, fixture.previous);
-      await setActivityCounts(db, user.id, quarter, fixture.current);
+      await seedDemoActivity(db, user.id, previous, fixture.previous);
+      await seedDemoActivity(db, user.id, quarter, fixture.current);
       if (
         fixture.featured &&
         (await getAchievements(db, user.id)).achievements.some(item => item.id === fixture.featured && item.earned)

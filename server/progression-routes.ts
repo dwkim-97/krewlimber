@@ -10,14 +10,9 @@ import {
   getTitleBoard,
   getAdminProgression,
   setFeaturedAchievement,
-  setActivityCounts,
 } from './progression';
 
 const quarterSchema = z.string().regex(/^\d{4}-Q[1-4]$/, '올바른 분기를 선택해주세요.');
-const count = z.number().int().min(0).max(1000000);
-const countsSchema = z
-  .object({participation: count, hosted: count, attended: count, red: count, pink: count, purple: count})
-  .strict();
 
 export function registerProgressionRoutes(
   app: Express,
@@ -52,17 +47,6 @@ export function registerProgressionRoutes(
   app.get('/api/admin/progression', async (req, res) => {
     await authorization.admin(req);
     res.json(await getAdminProgression(db, quarter(req)));
-  });
-  app.put('/api/admin/activity/:userId', async (req, res) => {
-    const actor = await authorization.admin(req);
-    const input = z.object({quarter: quarterSchema, counts: countsSchema}).parse(req.body);
-    const userId = String(req.params.userId);
-    await transaction(db, async () => {
-      await authorization.admin(req);
-      await setActivityCounts(db, userId, input.quarter, input.counts);
-      await authorization.audit(actor.id, userId, 'activity.update', input);
-    });
-    res.json({ok: true});
   });
   app.delete('/api/admin/achievements/:id', async (req, res) => {
     const actor = await authorization.admin(req);

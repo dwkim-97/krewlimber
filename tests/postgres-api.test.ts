@@ -18,7 +18,8 @@ it('runs signup, session and profile APIs against PostgreSQL', async () => {
       ).status
     ).toBe(201);
     const current = await agent.get('/api/me');
-    expect(current.body.user).toMatchObject({username: 'pg.member', status: 'pending', nickname: '크루', level: 0});
+    expect(current.body.user).toMatchObject({username: 'pg.member', status: 'pending', nickname: '크루'});
+    expect(current.body.user).not.toHaveProperty('level');
     expect(current.body.user.passwordHash).toBeUndefined();
     expect((await agent.get('/api/members')).status).toBe(403);
     await db.prepare("UPDATE users SET status='approved' WHERE username=?").run('pg.member');

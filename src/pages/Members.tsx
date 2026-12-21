@@ -1,4 +1,4 @@
-import {Award, Coins, Camera, Layers, MapPin, Search, ShieldCheck, Users} from 'lucide-react';
+import {Award, Coins, Camera, MapPin, Search, ShieldCheck, Users} from 'lucide-react';
 import {useState} from 'react';
 import {Avatar, EmptyState, ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {InfoButton} from '@/components/InfoButton';
@@ -6,7 +6,6 @@ import {TitleBadgeView} from '@/components/TitleList';
 import {useResource} from '@/hooks/useResource';
 import {hasManagementAccess, ROLE_LABELS} from '@/consts/roles';
 import type {Member} from '@/types';
-import {levelLabel} from '@/consts/levels';
 import {GRADES} from '@/consts';
 import '@/styles/members.css';
 export function Members() {
@@ -50,7 +49,7 @@ export function Members() {
           </select>
         </label>
       </div>
-      <p className="members-help">포인트는 현재 잔액이며, 레벨은 운영진이 지정합니다.</p>
+      <p className="members-help">함께 오르는 크루의 업적과 이번 분기 칭호를 확인해보세요.</p>
       {loading ? (
         <Loading />
       ) : error ? (
@@ -125,13 +124,6 @@ function MemberGroup({title, members, leadership = false}: {title: string; membe
                   포인트
                 </dt>
                 <dd>{(m.points ?? 0).toLocaleString()} P</dd>
-              </div>
-              <div>
-                <dt>
-                  <Layers size={11} aria-hidden="true" />
-                  레벨
-                </dt>
-                <dd>{levelLabel(m.level ?? 0)}</dd>
               </div>
             </dl>
             {(m.titles.length > 0 || m.featuredAchievement) && (

@@ -344,3 +344,40 @@ it('loads active and stopped products only through the administrator edit endpoi
   expect(reopened.status).toBe(200);
   expect((await request(app).get(`/api/market/products/${p.id}`).set('Cookie', member)).body.product.active).toBe(true);
 });
+
+it('pages through every credit and debit without changing the full balance or exposing other members', async () => {
+  for (let i = 0; i < 45; i++)
+    await db
+      .prepare("INSERT INTO pointLedger(userId,amount,reason,actorId,kind,createdAt) VALUES(?,?,?,?,'grant',?)")
+      .run(memberId, i % 2 === 0 ? 100 : -20, `내역 ${i + 1}`, memberId, '2026-11-05T00:00:00Z');
+  const ids: number[] = [];
+  for (const page of [1, 2, 3]) {
+    const response = await request(app).get(`/api/me/wallet?page=${page}`).set('Cookie', member);
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({balance: 1860, total: 45, page, pageSize: 20});
+    expect(response.body.entries).toHaveLength(page === 3 ? 5 : 20);
+    ids.push(...response.body.entries.map((entry: {id: number}) => entry.id));
+  }
+  expect(new Set(ids).size).toBe(45);
+  expect(ids).toEqual([...ids].sort((a, b) => b - a));
+  const last = await request(app).get('/api/me/wallet?page=999999').set('Cookie', member);
+  expect(last.body).toMatchObject({page: 3, total: 45, balance: 1860});
+  expect(last.body.entries.at(-1).reason).toBe('내역 1');
+  const managed = await request(app).get(`/api/admin/points?userId=${memberId}&page=3`).set('Cookie', admin);
+  expect(managed.status).toBe(200);
+  expect(managed.body).toEqual(last.body);
+  expect((await request(app).get(`/api/admin/points?userId=${memberId}&page=3`).set('Cookie', other)).status).toBe(403);
+  expect((await request(app).get('/api/me/wallet?page=2').set('Cookie', other)).body).toEqual({
+    balance: 0,
+    entries: [],
+    total: 0,
+    page: 1,
+    pageSize: 20,
+  });
+  for (const page of ['0', '-1', '1.5', 'invalid']) {
+    expect((await request(app).get(`/api/me/wallet?page=${page}`).set('Cookie', member)).status).toBe(400);
+    expect(
+      (await request(app).get(`/api/admin/points?userId=${memberId}&page=${page}`).set('Cookie', admin)).status
+    ).toBe(400);
+  }
+});

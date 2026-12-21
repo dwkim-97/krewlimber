@@ -34,6 +34,7 @@ const productSchema = z
     active: z.boolean(),
   })
   .strict();
+const pointPageSchema = z.coerce.number().int().min(1);
 const pageSchema = z.coerce.number().int().min(1).max(100000);
 function pageInfo(req: Request, total: number, pageSize: number) {
   const requested = pageSchema.parse(req.query.page ?? 1);
@@ -105,7 +106,10 @@ export function registerMarketRoutes(app: Express, db: Database, auth: BoardAuth
     if (!product.active) throw new ApiError(404, '상품을 찾을 수 없습니다.');
     res.json({product});
   });
-  app.get('/api/me/wallet', async (req, res) => res.json(await getWallet(db, (await auth.member(req)).id)));
+  app.get('/api/me/wallet', async (req, res) => {
+    const user = await auth.member(req);
+    res.json(await getWallet(db, user.id, pointPageSchema.parse(req.query.page ?? 1)));
+  });
   app.get('/api/me/orders', async (req, res) => res.json(await listOrders(req, (await auth.member(req)).id)));
   app.post('/api/market/orders', async (req, res) => {
     const user = await auth.member(req);
@@ -223,7 +227,7 @@ export function registerMarketRoutes(app: Express, db: Database, auth: BoardAuth
     const userId = z.string().uuid().parse(req.query.userId);
     if (!(await db.prepare('SELECT id FROM users WHERE id=?').get(userId)))
       throw new ApiError(404, '회원을 찾을 수 없습니다.');
-    res.json(await getWallet(db, userId));
+    res.json(await getWallet(db, userId, pointPageSchema.parse(req.query.page ?? 1)));
   });
   app.post('/api/admin/points', async (req, res) => {
     const actor = await auth.admin(req);

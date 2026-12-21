@@ -1,11 +1,12 @@
 import {Plus, Search} from 'lucide-react';
 import {useRef, useState, type FormEvent} from 'react';
+import {PointHistory} from '@/components/PointHistory';
 import {ProductForm} from '@/components/ProductForm';
 import {EmptyState, ErrorNotice, Loading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {api, ApiRequestError} from '@/apis/client';
 import type {User} from '@/types';
-import type {MarketOrder, OrderStatus, Page, Product, ProductCategory, Wallet} from '@/types/boards';
+import type {MarketOrder, OrderStatus, Page, PointRefresh, Product, ProductCategory, Wallet} from '@/types/boards';
 import '@/styles/market.css';
 
 const categories: {id: ProductCategory; label: string}[] = [
@@ -125,8 +126,11 @@ function AdminProducts() {
   );
 }
 
-function MemberPoints({userId}: {userId: string}) {
-  const wallet = useResource<Wallet>(`/admin/points?userId=${encodeURIComponent(userId)}`);
+function MemberPoints({userId, refreshVersion}: {userId: string; refreshVersion: number}) {
+  const [page, setPage] = useState(1);
+  const wallet = useResource<Wallet>(
+    `/admin/points?userId=${encodeURIComponent(userId)}&page=${page}${refreshVersion ? `&revision=${refreshVersion}` : ''}`
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -134,7 +138,7 @@ function MemberPoints({userId}: {userId: string}) {
   const request = useRef<{userId: string; amount: number; reason: string; requestId: string} | null>(null);
   async function grant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving.current) return;
+    if (saving.current || wallet.loading) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const amount = Number(data.get('amount'));
@@ -154,7 +158,9 @@ function MemberPoints({userId}: {userId: string}) {
         method: 'POST',
         body: JSON.stringify(request.current),
       });
+      setPage(1);
       wallet.setData(updated);
+      wallet.reload();
       request.current = null;
       form.reset();
       setMessage('포인트를 반영했습니다.');
@@ -174,72 +180,56 @@ function MemberPoints({userId}: {userId: string}) {
           {message}
         </div>
       )}
+      {wallet.data && (
+        <>
+          <p className="admin-wallet-balance">
+            보유 포인트 <strong>{wallet.data.balance.toLocaleString('ko-KR')} P</strong>
+          </p>
+          <form
+            onSubmit={grant}
+            onChange={() => {
+              request.current = null;
+            }}
+          >
+            <div className="form-grid">
+              <label>
+                지급·정정 포인트
+                <input
+                  name="amount"
+                  type="number"
+                  required
+                  step={1}
+                  min={-1000000}
+                  max={1000000}
+                  placeholder="예: 500 또는 -100"
+                />
+              </label>
+              <label>
+                사유
+                <input name="reason" required minLength={2} maxLength={100} placeholder="예: 크루 활동 보상" />
+              </label>
+            </div>
+            <div className="form-footer">
+              <span>음수로 정정할 수 있어요. 잔액보다 많이 차감할 수 없어요.</span>
+              <button className="button button-dark button-small" disabled={busy || wallet.loading}>
+                포인트 반영
+              </button>
+            </div>
+          </form>
+        </>
+      )}
       {wallet.loading ? (
         <Loading />
       ) : wallet.error ? (
         <ErrorNotice message={wallet.error} retry={wallet.reload} />
-      ) : (
-        wallet.data && (
-          <>
-            <p className="admin-wallet-balance">
-              보유 포인트 <strong>{wallet.data.balance.toLocaleString('ko-KR')} P</strong>
-            </p>
-            <form
-              onSubmit={grant}
-              onChange={() => {
-                request.current = null;
-              }}
-            >
-              <div className="form-grid">
-                <label>
-                  지급·정정 포인트
-                  <input
-                    name="amount"
-                    type="number"
-                    required
-                    step={1}
-                    min={-1000000}
-                    max={1000000}
-                    placeholder="예: 500 또는 -100"
-                  />
-                </label>
-                <label>
-                  사유
-                  <input name="reason" required minLength={2} maxLength={100} placeholder="예: 크루 활동 보상" />
-                </label>
-              </div>
-              <div className="form-footer">
-                <span>음수로 정정할 수 있어요. 잔액보다 많이 차감할 수 없어요.</span>
-                <button className="button button-dark button-small" disabled={busy}>
-                  포인트 반영
-                </button>
-              </div>
-            </form>
-            <h3 className="market-subtitle">최근 포인트 내역</h3>
-            <ul className="point-entry-list">
-              {wallet.data.entries.map(entry => (
-                <li key={entry.id}>
-                  <div>
-                    <strong>{entry.reason}</strong>
-                    <span>
-                      {new Date(entry.createdAt).toLocaleDateString('ko-KR')} · {entry.actor}
-                    </span>
-                  </div>
-                  <strong>
-                    {entry.amount > 0 ? '+' : ''}
-                    {entry.amount.toLocaleString('ko-KR')} P
-                  </strong>
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      )}
+      ) : wallet.data ? (
+        <PointHistory wallet={wallet.data} onPageChange={setPage} disabled={busy} />
+      ) : null}
     </>
   );
 }
 
-function AdminPoints() {
+export function AdminPoints({refresh}: {refresh: PointRefresh | null}) {
   const members = useResource<{users: User[]}>('/admin/users');
   const [selected, setSelected] = useState('');
   const approved = members.data?.users.filter(user => user.status === 'approved') ?? [];
@@ -265,7 +255,13 @@ function AdminPoints() {
               ))}
             </select>
           </label>
-          {selected && <MemberPoints key={selected} userId={selected} />}
+          {selected && (
+            <MemberPoints
+              key={selected}
+              userId={selected}
+              refreshVersion={refresh?.userId === selected ? refresh.version : 0}
+            />
+          )}
         </>
       ) : (
         <p className="market-muted">승인된 회원이 없어요.</p>
@@ -274,7 +270,7 @@ function AdminPoints() {
   );
 }
 
-function AdminOrders() {
+export function AdminOrders({onOrderChanged}: {onOrderChanged: (userId: string) => void}) {
   const [status, setStatus] = useState<OrderStatus | 'all'>('all');
   const [page, setPage] = useState(1);
   const orders = useResource<Page<MarketOrder>>(`/admin/market/orders?status=${status}&page=${page}`);
@@ -296,6 +292,7 @@ function AdminOrders() {
       setError(error instanceof Error ? error.message : '신청을 처리하지 못했습니다.');
       orders.reload();
     } finally {
+      onOrderChanged(order.userId);
       processing.current = false;
       setBusy(false);
     }
@@ -392,6 +389,10 @@ function AdminOrders() {
 }
 
 export function AdminMarket() {
+  const [refresh, setRefresh] = useState<PointRefresh | null>(null);
+  function orderChanged(userId: string) {
+    setRefresh(previous => ({userId, version: (previous?.version ?? 0) + 1}));
+  }
   const [tab, setTab] = useState<'products' | 'points' | 'orders'>('products');
   return (
     <div className="admin-market">
@@ -408,7 +409,13 @@ export function AdminMarket() {
           </button>
         ))}
       </div>
-      {tab === 'products' ? <AdminProducts /> : tab === 'points' ? <AdminPoints /> : <AdminOrders />}
+      {tab === 'products' ? (
+        <AdminProducts />
+      ) : tab === 'points' ? (
+        <AdminPoints refresh={refresh} />
+      ) : (
+        <AdminOrders onOrderChanged={orderChanged} />
+      )}
     </div>
   );
 }

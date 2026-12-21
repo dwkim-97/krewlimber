@@ -31,7 +31,7 @@ it('persists gym-specific sends and reads rating inputs through PostgreSQL names
       });
     expect(saved.status).toBe(201);
     expect(saved.body.visit).toMatchObject({gymId: gym.id, visitedOn: '2026-01-01'});
-    const rating = await agent.get('/api/me/level');
+    const rating = await agent.get('/api/me/climbing-summary');
     expect(rating.status).toBe(200);
     expect(rating.body.inputs).toMatchObject({visits: 1, sends: 10});
     expect(rating.body.inputs.byGrade[0].gymName).toBe(gym.name);
