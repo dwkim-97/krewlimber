@@ -12,15 +12,23 @@ export async function pointBalance(db: Database, userId: string): Promise<number
     (await db.prepare('SELECT COALESCE(SUM(amount),0) AS balance FROM pointLedger WHERE userId=?').get(userId))!.balance
   );
 }
-export async function getWallet(db: Database, userId: string): Promise<Wallet> {
+export async function getWallet(db: Database, userId: string, requestedPage = 1): Promise<Wallet> {
+  const total = Number(
+    (await db.prepare('SELECT COUNT(*) AS count FROM pointLedger WHERE userId=?').get(userId))!.count
+  );
+  const pageSize = 20;
+  const page = Math.min(requestedPage, Math.max(1, Math.ceil(total / pageSize)));
   return {
+    total,
+    page,
+    pageSize,
     balance: await pointBalance(db, userId),
     entries: (await db
       .prepare(
         `SELECT l.id,l.amount,l.reason,l.createdAt,u.nickname AS actor FROM pointLedger l
-      JOIN users u ON u.id=l.actorId WHERE l.userId=? ORDER BY l.id DESC LIMIT 20`
+      JOIN users u ON u.id=l.actorId WHERE l.userId=? ORDER BY l.id DESC LIMIT ? OFFSET ?`
       )
-      .all(userId)) as unknown as Wallet['entries'],
+      .all(userId, pageSize, (page - 1) * pageSize)) as unknown as Wallet['entries'],
   };
 }
 export async function getProduct(db: Database, id: string): Promise<Product> {

@@ -1,6 +1,7 @@
 import {ArrowUpRight, Coins, ShoppingBag} from 'lucide-react';
 import {useRef, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
+import {PointHistory} from '@/components/PointHistory';
 import {EmptyState, ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {api} from '@/apis/client';
@@ -12,12 +13,18 @@ const statusLabels = {pending: '처리 대기', completed: '교환 완료', canc
 export function MyOrders() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const wallet = useResource<Wallet>('/me/wallet');
+  const pointPage = Math.max(1, Number(params.get('pointPage')) || 1);
+  const wallet = useResource<Wallet>(`/me/wallet?page=${pointPage}`);
   const orders = useResource<Page<MarketOrder>>(`/me/orders?page=${page}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const cancelling = useRef(false);
+  function changePage(key: 'page' | 'pointPage', next: number) {
+    const updated = new URLSearchParams(params);
+    updated.set(key, String(next));
+    setParams(updated);
+  }
   async function cancel(order: MarketOrder) {
     if (cancelling.current) return;
     cancelling.current = true;
@@ -63,31 +70,9 @@ export function MyOrders() {
           <Loading />
         ) : wallet.error ? (
           <ErrorNotice message={wallet.error} retry={wallet.reload} />
-        ) : (
-          <>
-            <h3 className="market-subtitle">최근 포인트 내역 · 최대 20건</h3>
-            {wallet.data?.entries.length ? (
-              <ul className="point-entry-list">
-                {wallet.data.entries.map(entry => (
-                  <li key={entry.id}>
-                    <div>
-                      <strong>{entry.reason}</strong>
-                      <span>
-                        {new Date(entry.createdAt).toLocaleDateString('ko-KR')} · {entry.actor}
-                      </span>
-                    </div>
-                    <strong className={entry.amount > 0 ? 'point-positive' : ''}>
-                      {entry.amount > 0 ? '+' : ''}
-                      {entry.amount.toLocaleString('ko-KR')} P
-                    </strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="market-muted">아직 포인트 내역이 없어요.</p>
-            )}
-          </>
-        )}
+        ) : wallet.data ? (
+          <PointHistory wallet={wallet.data} onPageChange={next => changePage('pointPage', next)} disabled={busy} />
+        ) : null}
       </section>
       <section className="market-orders">
         <div className="panel-title">
@@ -130,7 +115,7 @@ export function MyOrders() {
               ))}
             </div>
             <nav className="market-pagination" aria-label="교환 내역 페이지">
-              <button disabled={orders.data.page <= 1} onClick={() => setParams({page: String(orders.data!.page - 1)})}>
+              <button disabled={orders.data.page <= 1} onClick={() => changePage('page', orders.data!.page - 1)}>
                 이전
               </button>
               <span>
@@ -138,7 +123,7 @@ export function MyOrders() {
               </span>
               <button
                 disabled={orders.data.page * orders.data.pageSize >= orders.data.total}
-                onClick={() => setParams({page: String(orders.data!.page + 1)})}
+                onClick={() => changePage('page', orders.data!.page + 1)}
               >
                 다음
               </button>
