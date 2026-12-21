@@ -23,6 +23,14 @@ it('seeds varied demo cases idempotently without replacing existing admin creden
     await db
       .prepare('INSERT INTO sessions(tokenHash,userId,expiresAt) VALUES(?,?,?)')
       .run('existing', admin.id, Date.now() + 60000);
+    const rookieAccount = await createAccount(db, {
+      username: 'test.rookie',
+      nickname: '기존 신규 회원',
+      password: DEMO_PASSWORD,
+      role: 'member',
+      status: 'approved',
+    });
+    await db.prepare('UPDATE users SET id=? WHERE id=?').run('00000000-0000-0000-0000-000000000000', rookieAccount.id);
     await seedDemoUsers(db);
     await seedDemoUsers(db);
     expect(await db.prepare('SELECT count(*) AS n FROM users').get()).toMatchObject({n: 10});

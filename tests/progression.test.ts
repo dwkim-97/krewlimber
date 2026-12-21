@@ -28,7 +28,7 @@ async function member(username: string, status: 'approved' | 'pending' | 'suspen
   return await createAccount(db, {username, password, nickname: username, role: 'member', status});
 }
 async function record(id: string, quarter: string, counts: ActivityCounts) {
-  await recordActivity(db, id, quarter, counts);
+  await recordActivity(db, id, quarter, counts, id);
 }
 
 describe('quarterly titles', () => {
