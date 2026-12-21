@@ -220,16 +220,14 @@ it('discards old member permissions after logout even if a request completes lat
   let finish: (value: Response) => void = () => {};
   const member: User = {
     instagramUrl: '',
+    company: '카카오',
     fullName: '회원',
     id: 'member',
     username: 'member',
     nickname: '회원',
     role: 'member',
     status: 'approved',
-    bio: '',
     grade: '입문',
-    location: '',
-    gym: '',
     createdAt: '',
   };
   let user: typeof member | null = member;

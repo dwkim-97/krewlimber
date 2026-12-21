@@ -1,0 +1,54 @@
+.company-field {
+  min-width: 0;
+  margin-bottom: 22px;
+}
+.company-field > label {
+  margin-bottom: 9px;
+}
+.company-select {
+  position: relative;
+}
+.company-select > input {
+  margin: 0;
+  padding-right: 36px;
+}
+.company-select > svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.company-options {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #2430151a;
+  list-style: none;
+  padding: 6px;
+  margin: 0;
+}
+.company-options > li {
+  padding: 11px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.company-options > li:hover,
+.company-options > li[aria-selected='true'] {
+  background: #edf2e3;
+  color: #3d5725;
+}
+.company-options > .company-no-results {
+  color: var(--muted);
+  cursor: default;
+}

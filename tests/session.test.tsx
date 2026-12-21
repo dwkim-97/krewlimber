@@ -9,13 +9,11 @@ import type {User} from '../src/types';
 
 const approved: User = {
   instagramUrl: '',
+  company: '카카오',
   fullName: '홍길동',
   id: 'user-1',
   username: 'aiden.dw',
   nickname: '에이든',
-  bio: '',
-  location: '',
-  gym: '',
   grade: '입문',
   role: 'member',
   status: 'approved',

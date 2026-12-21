@@ -10,7 +10,7 @@ import {Gyms} from '@/pages/Gyms';
 import {Climbing} from '@/pages/Climbing';
 import {Home} from '@/pages/Home';
 import {Me} from '@/pages/Me';
-import {Members} from '@/pages/Members';
+import {Dashboard} from '@/pages/Dashboard';
 import {Notices, NoticeDetail, NoticeEditor, LegacyGuideRedirect} from '@/pages/Notices';
 import {Market, ProductDetail} from '@/pages/Market';
 import {Meetups, MeetupCreate, MeetupPage} from '@/pages/Meetups';
@@ -178,11 +178,12 @@ createRoot(document.getElementById('root')!).render(
                 </Protected>
               }
             />
+            <Route path="members" element={<Navigate replace to="/dashboard" />} />
             <Route
-              path="members"
+              path="dashboard"
               element={
                 <Protected access="member">
-                  <Members />
+                  <Dashboard />
                 </Protected>
               }
             />

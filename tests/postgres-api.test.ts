@@ -14,7 +14,7 @@ it('runs signup, session and profile APIs against PostgreSQL', async () => {
         await agent
           .post('/api/auth/signup')
           .set('Origin', origin)
-          .send({fullName: '홍길동', username: 'pg.member', password: '1234', nickname: '크루'})
+          .send({fullName: '홍길동', company: '카카오', username: 'pg.member', password: '1234', nickname: '크루'})
       ).status
     ).toBe(201);
     const current = await agent.get('/api/me');

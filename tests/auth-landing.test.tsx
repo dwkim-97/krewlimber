@@ -7,13 +7,11 @@ import {SessionContext} from '../src/stores/session';
 import type {User} from '../src/types';
 const member: User = {
   instagramUrl: '',
+  company: '카카오',
   fullName: '홍길동',
   id: 'member',
   username: 'crew.member',
   nickname: '크루',
-  bio: '',
-  location: '',
-  gym: '',
   grade: '입문',
   role: 'member',
   status: 'approved',
@@ -87,6 +85,7 @@ it('collects a required Korean name separately from nickname at signup', async (
   fireEvent.change(screen.getByLabelText('닉네임'), {target: {value: '클라이머'}});
   fireEvent.change(screen.getByLabelText('비밀번호', {exact: true}), {target: {value: '1234'}});
   fireEvent.change(screen.getByLabelText('비밀번호 확인'), {target: {value: '1234'}});
+  fireEvent.change(screen.getByLabelText('소속 회사'), {target: {value: '카카오'}});
   fireEvent.click(screen.getByRole('button', {name: '가입 신청'}));
   expect(await screen.findByRole('heading', {name: '가입 상태'})).toBeTruthy();
   expect(submitted).toMatchObject({username: 'signup.member', fullName: '김성수', nickname: '클라이머'});

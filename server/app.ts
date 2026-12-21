@@ -34,6 +34,8 @@ import {registerMeetupRoutes} from './meetup-routes';
 import {kakaoConfiguration, type KakaoConfig} from './kakao-client';
 import {KakaoIntegration, registerKakaoRoutes} from './kakao';
 import {registerMarketImageRoutes} from './market-images';
+import {memberDashboard} from './member-dashboard';
+import {KAKAO_COMPANIES} from '../src/consts/companies';
 import {
   usernameSchema as username,
   passwordSchema as password,
@@ -46,9 +48,7 @@ const profileSchema = z.object({
   fullName: fullNameSchema.optional(),
   instagramUrl: instagramSchema.optional(),
   nickname: nicknameSchema,
-  bio: z.string().trim().max(200),
-  location: z.string().trim().max(30),
-  gym: z.string().trim().max(50),
+  company: z.enum(KAKAO_COMPANIES),
   grade: z.enum(['입문', 'V0', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7', 'V8+']),
 });
 const honorSchema = z.object({
@@ -185,7 +185,13 @@ export function createApp({
   app.get('/api/me', async (req, res) => res.json({user: await sessionUser(db, req)}));
   app.post('/api/auth/signup', async (req, res) => {
     const input = z
-      .object({username, password, fullName: fullNameSchema, nickname: profileSchema.shape.nickname})
+      .object({
+        username,
+        password,
+        fullName: fullNameSchema,
+        nickname: profileSchema.shape.nickname,
+        company: profileSchema.shape.company,
+      })
       .parse(req.body);
     if (await db.prepare('SELECT id FROM users WHERE username = ?').get(input.username))
       throw new ApiError(409, '이미 사용 중인 아이디입니다.');
@@ -229,15 +235,13 @@ export function createApp({
     const input = profileSchema.parse(req.body);
     await db
       .prepare(
-        'UPDATE users SET nickname = ?, fullName = ?, instagramUrl = COALESCE(?, instagramUrl), bio = ?, location = ?, gym = ?, grade = ? WHERE id = ?'
+        'UPDATE users SET nickname = ?, fullName = ?, instagramUrl = COALESCE(?, instagramUrl), company = ?, grade = ? WHERE id = ?'
       )
       .run(
         input.nickname,
         input.fullName ?? user.fullName,
         input.instagramUrl ?? null,
-        input.bio,
-        input.location,
-        input.gym,
+        input.company,
         input.grade,
         user.id
       );
@@ -268,10 +272,16 @@ export function createApp({
     await requireMember(req);
     const members = (await db
       .prepare(
-        "SELECT u.id,u.fullName,u.nickname,u.instagramUrl,u.bio,u.location,u.gym,u.grade,u.role,u.createdAt,COALESCE((SELECT SUM(l.amount) FROM pointLedger l WHERE l.userId=u.id),0) AS points FROM users u WHERE u.status='approved' ORDER BY u.nickname COLLATE NOCASE,u.id"
+        "SELECT u.id,u.fullName,u.nickname,u.instagramUrl,u.company,u.grade,u.role,u.createdAt,COALESCE((SELECT SUM(l.amount) FROM pointLedger l WHERE l.userId=u.id),0) AS points FROM users u WHERE u.status='approved' ORDER BY u.nickname COLLATE NOCASE,u.id"
       )
       .all()) as unknown as (MemberProfile & {role: User['role']; points: number})[];
     res.json({members: await decorateMembers(db, members, currentQuarter(new Date()))});
+  });
+  app.get('/api/members/:id/dashboard', async (req, res) => {
+    await requireMember(req);
+    const member = await db.prepare("SELECT id FROM users WHERE id=? AND status='approved'").get(req.params.id);
+    if (!member) throw new ApiError(404, '회원을 찾을 수 없습니다.');
+    res.json(await memberDashboard(db, String(member.id)));
   });
   registerBingoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, secureCookies);
   registerGymComments(app, db, {member: requireMember, admin: requireAdmin, audit});

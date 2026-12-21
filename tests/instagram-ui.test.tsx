@@ -3,7 +3,7 @@ import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-libr
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, expect, it, vi} from 'vitest';
 import {Me} from '../src/pages/Me';
-import {Members} from '../src/pages/Members';
+import {Dashboard} from '../src/pages/Dashboard';
 import {SessionContext} from '../src/stores/session';
 import type {Member, User} from '../src/types';
 
@@ -13,9 +13,7 @@ const user: User = {
   fullName: '홍길동',
   nickname: '크루 하나',
   instagramUrl: 'https://www.instagram.com/climb.aiden/',
-  bio: '',
-  location: '판교',
-  gym: '더클라임',
+  company: '카카오',
   grade: 'V3',
 
   role: 'member',
@@ -38,6 +36,10 @@ it('edits and saves an Instagram handle from the own profile form and opens the 
       </MemoryRouter>
     </SessionContext.Provider>
   );
+  expect(screen.queryByLabelText('주 활동 지역')).toBeNull();
+  expect(screen.queryByLabelText('주 활동 암장')).toBeNull();
+  expect(screen.queryByLabelText('한 줄 소개')).toBeNull();
+  expect((screen.getByLabelText('소속 회사') as HTMLInputElement).required).toBe(true);
   const input = screen.getByRole('textbox', {name: '인스타그램'}) as HTMLInputElement;
   expect(input.value).toBe(user.instagramUrl);
   const link = screen.getByRole('link', {name: '내 인스타그램 프로필 열기'});
@@ -58,7 +60,7 @@ it('edits and saves an Instagram handle from the own profile form and opens the 
 });
 
 it('adds a compact Instagram link only to members who saved a profile without losing member details', async () => {
-  const member: Member = {...user, points: 120, titles: [], featuredAchievement: null};
+  const member: Member = {...user, points: 120, rating: 0, titles: [], featuredAchievement: null};
   vi.stubGlobal(
     'fetch',
     vi.fn(
@@ -68,15 +70,15 @@ it('adds a compact Instagram link only to members who saved a profile without lo
         )
     )
   );
-  render(<Members />);
-  const list = await screen.findByRole('list', {name: '회원 목록'});
+  render(<Dashboard />);
+  const list = await screen.findByRole('list', {name: '회원 대시보드'});
   const cards = within(list).getAllByRole('listitem');
   const link = within(cards[0]).getByRole('link', {name: '크루 하나 인스타그램 프로필 열기'});
   expect(link.getAttribute('href')).toBe(user.instagramUrl);
   expect(link.getAttribute('target')).toBe('_blank');
   expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-  expect(within(cards[0]).getByText('홍길동')).toBeTruthy();
-  expect(within(cards[0]).getByText('120 P')).toBeTruthy();
+  expect(within(cards[0]).getByText('홍길동 · 카카오')).toBeTruthy();
+  expect(within(cards[0]).getByText('0')).toBeTruthy();
   expect(within(cards[1]).queryByRole('link')).toBeNull();
-  expect(cards[0].classList.contains('member-card')).toBe(true);
+  expect(within(cards[0]).getByLabelText('크루 하나 상세 보기')).toBeTruthy();
 });

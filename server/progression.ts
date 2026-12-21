@@ -148,6 +148,7 @@ export async function decorateMembers(
   );
   return members.map(member => ({
     ...member,
+    rating: 0,
     role: member.role ?? 'member',
     points: Number(member.points ?? 0),
     titles: titlesByUser.get(member.id) ?? [],

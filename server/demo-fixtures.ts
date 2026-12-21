@@ -160,16 +160,7 @@ export async function seedDemoUsers(db: Database) {
   for (const fixture of fixtures) {
     const user = accounts.get(fixture.username)!;
     await transaction(db, async () => {
-      await db
-        .prepare('UPDATE users SET nickname=?,grade=?,bio=?,location=?,gym=? WHERE id=?')
-        .run(
-          fixture.nickname,
-          fixture.grade,
-          '화면 확인용 테스트 유저입니다.',
-          '테스트 지역',
-          '더클라임 · 테스트',
-          user.id
-        );
+      await db.prepare('UPDATE users SET nickname=?,grade=? WHERE id=?').run(fixture.nickname, fixture.grade, user.id);
       await seedDemoActivity(db, user.id, previous, fixture.previous, attendedHostId);
       await seedDemoActivity(db, user.id, quarter, fixture.current, attendedHostId);
       if (

@@ -1,283 +1,299 @@
 .members-page .toolbar {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+  justify-content: space-between;
 }
-.members-help {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
-  margin: 0 0 26px;
-}
-.member-group {
-  margin: 26px 0 32px;
-}
-.member-group-heading {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 13px;
-}
-.member-group-heading h2 {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 17px;
-}
-.member-group-heading > span {
-  font-size: 12px;
-  color: var(--muted);
-}
-.member-group-heading p {
-  font-size: 11px;
-  color: var(--muted);
-  margin-left: auto;
-}
-.member-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+.member-dashboard-list {
   list-style: none;
   padding: 0;
   margin: 0;
-}
-.member-card {
-  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
+  overflow: hidden;
   background: #fff;
+}
+.member-dashboard-list > li + li {
+  border-top: 1px solid var(--line);
+}
+.member-dashboard-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 80px 18px;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 24px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 150ms;
+}
+.member-dashboard-row::-webkit-details-marker {
+  display: none;
+}
+.member-dashboard-row:hover,
+.member-dashboard-item[open] > summary {
+  background: #f4f7ed;
+}
+.member-dashboard-row:focus-visible {
+  outline: 2px solid #597a36;
+  outline-offset: -3px;
+}
+.member-dashboard-row > .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  border-radius: 14px;
+}
+.member-dashboard-identity {
   min-width: 0;
-  align-self: start;
-  transition:
-    border-color 150ms,
-    box-shadow 150ms;
+  display: grid;
+  gap: 6px;
 }
-.member-card:hover {
-  border-color: #bdc9ac;
-  box-shadow: 0 3px 12px #26321b07;
-}
-.member-card-leader {
-  background: #f8faf3;
-  border-color: #d5dfc6;
-}
-.member-card-header {
+.member-dashboard-name {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.member-card-header .avatar {
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  font-size: 15px;
-  border-radius: 11px;
-}
-.member-card-name {
-  flex: 1;
-  min-width: 0;
-}
-.member-card-name h3 {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.5;
-}
-.member-card-name > span {
-  color: var(--muted);
-  font-size: 12px;
+.member-dashboard-name > strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
 }
 .member-role {
   border: 1px solid #d7e2c9;
   color: #536b3b;
   padding: 2px 6px;
   border-radius: 5px;
-  font-size: 10px;
-  flex-shrink: 0;
-}
-.member-card-context {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0;
   font-size: 11px;
-  min-height: 20px;
-  min-width: 0;
 }
-.member-grade {
-  background: #f0f3e9;
-  padding: 2px 7px;
-  border-radius: 5px;
-  font-weight: 500;
-  flex-shrink: 0;
-}
-.member-card-context > span:not(.member-grade) {
+.member-dashboard-personal {
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.member-card-context svg {
-  margin-right: 3px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .member-instagram {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin-left: auto;
-  flex-shrink: 0;
+  min-width: 32px;
+  min-height: 32px;
   color: var(--muted);
 }
-.member-instagram svg {
+.member-dashboard-titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+.member-dashboard-titles .title-badge {
   margin: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  min-height: 32px;
+  max-width: 100%;
 }
-.member-card-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding-top: 10px;
-  border-top: 1px solid #edf0e7;
-}
-.member-card-stats > div {
-  min-width: 0;
-}
-.member-card-stats dt {
+.member-dashboard-featured {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 5px;
+  color: #67754f;
+  font-size: 12px;
+  min-height: 22px;
+}
+.member-dashboard-featured .info-button {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+.member-rating {
+  text-align: right;
+  display: grid;
+  gap: 1px;
+  color: #536e38;
+  font-variant-numeric: tabular-nums;
+}
+.member-rating small {
   color: var(--muted);
   font-size: 10px;
-  white-space: nowrap;
 }
-.member-card-stats dd {
-  font-size: 12px;
-  font-weight: 600;
-  margin: 3px 0 0;
+.member-rating strong {
+  font-size: 27px;
+  font-weight: 700;
+}
+.member-row-chevron {
+  color: var(--muted);
+  transition: transform 150ms;
+}
+.member-dashboard-item[open] > summary .member-row-chevron {
+  transform: rotate(180deg);
+}
+.member-detail {
+  padding: 24px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 26px;
+}
+.member-earned-points {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f7f8f3;
+  border-radius: 10px;
+}
+.member-earned-points > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.member-earned-points > strong {
+  font-size: 23px;
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
-.member-card-achievements {
-  border-top: 1px solid #edf0e7;
-  padding-top: 9px;
-  margin-top: 10px;
+.member-earned-points small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.member-gym-records {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.member-gym h3,
+.member-achievement-heading h3 {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  font-size: 14px;
 }
-.member-card-achievements .title-badge {
-  padding: 2px 5px;
-  min-height: 24px;
-  font-size: 10px;
-  margin: 0;
-  max-width: 100%;
+.member-gym h3 > span,
+.member-achievement-heading h3 > span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
 }
-.member-card-achievements .info-button {
-  width: 28px;
-  height: 28px;
-  min-height: 28px;
+.member-gym ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
 }
-.member-card-featured {
+.member-gym li {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  min-width: 0;
-  width: 100%;
-  color: #65734f;
+  gap: 6px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-variant-numeric: tabular-nums;
 }
-.member-card-featured > span {
+.member-color {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.member-achievement-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.member-achievement-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.member-achievement-list > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.member-achievement-list > li > div {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
-@media (max-width: 600px) {
-  .member-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--line);
+.member-achievement-list strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.member-achievement-list p,
+.member-achievement-list small,
+.member-empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+.member-achievement-list .locked {
+  background: #f8f9f5;
+  color: var(--muted);
+}
+.member-achievement-list > li > svg {
+  flex-shrink: 0;
+  color: #7a8e58;
+}
+@media (max-width: 760px) {
+  .member-dashboard-row {
+    grid-template-columns: 34px minmax(0, 1fr) 42px 14px;
+    gap: 10px;
+    padding: 18px 12px;
   }
-  .member-card {
-    padding: 20px 0;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+  .member-dashboard-row > .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    border-radius: 10px;
+    align-self: start;
   }
-  .member-card:hover {
-    box-shadow: none;
+  .member-dashboard-name > strong {
+    font-size: 15px;
   }
-  .member-card-header {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    gap: 12px;
-  }
-  .member-card-header .avatar {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-  .member-card-name h3 {
-    font-size: 16px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .member-card-name > span {
-    font-size: 13px;
-  }
-  .member-role {
+  .member-dashboard-titles .title-badge {
     font-size: 11px;
-    margin-left: 0;
+    padding: 2px 5px;
   }
-  .member-card-context {
-    font-size: 13px;
-    margin: 10px 0;
+  .member-dashboard-personal {
+    font-size: 11px;
+  }
+  .member-rating {
+    align-self: start;
+  }
+  .member-row-chevron {
+    align-self: start;
+    margin-top: 10px;
+  }
+  .member-rating strong {
+    font-size: 24px;
   }
   .member-instagram {
-    width: 44px;
-    height: 44px;
+    min-width: 40px;
+    min-height: 40px;
   }
-  .member-card-stats,
-  .member-card-stats > div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border: 0;
-    padding: 0;
+  .member-detail {
+    padding: 18px 14px;
+    gap: 22px;
   }
-  .member-card-stats dt {
-    font-size: 12px;
+  .member-gym-records,
+  .member-achievement-list {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .member-card-stats dd {
-    font-size: 14px;
-    margin: 0;
+  .member-gym + .member-gym {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
   }
-  .member-card-achievements {
-    gap: 8px;
-    border: 0;
-    padding-top: 0;
-    margin-top: 14px;
-  }
-  .member-card-achievements .title-badge {
-    font-size: 13px;
-    min-height: 36px;
-    padding: 3px 9px;
-  }
-  .member-card-featured {
-    font-size: 13px;
-    min-height: 28px;
-    gap: 6px;
-  }
-  .member-card-featured > span {
-    white-space: normal;
-  }
-  .member-group-heading p {
-    font-size: 12px;
+  .member-earned-points {
+    padding: 12px;
   }
 }

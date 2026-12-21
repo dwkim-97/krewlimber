@@ -10,14 +10,12 @@ const user = {
   username: 'test',
   nickname: '테스트',
   instagramUrl: '',
+  company: '카카오',
   fullName: '홍길동',
   role: 'member' as const,
   status: 'approved' as const,
   createdAt: '2026-01-01',
-  bio: '',
   grade: '입문' as const,
-  gym: '',
-  location: '',
 };
 afterEach(() => {
   cleanup();
