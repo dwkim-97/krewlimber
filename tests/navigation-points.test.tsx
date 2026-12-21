@@ -57,6 +57,7 @@ it('retains point history while removing market entry links and empty shopping p
   expect(screen.queryByText(/포인트 마켓에서/)).toBeNull();
   expect(screen.queryByRole('heading', {name: '이전 상품 교환 내역'})).toBeNull();
   expect(screen.getByRole('link', {name: /^포인트$/}).getAttribute('href')).toBe('/me/orders');
+  expect(screen.getByRole('link', {name: '등반 기록'}).getAttribute('href')).toBe('/climbing');
 });
 it('groups current admin tools and opens standalone point administration without product tabs', async () => {
   vi.stubGlobal(

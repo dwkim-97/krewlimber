@@ -12,6 +12,7 @@ import {
   UserRound,
   LogIn,
   Zap,
+  NotebookPen,
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {Link, NavLink, Outlet, useLocation} from 'react-router-dom';
@@ -61,6 +62,9 @@ export function Layout() {
                 </NavLink>
                 <NavLink to="/meetups">
                   <Zap size={14} aria-hidden="true" /> 번개
+                </NavLink>
+                <NavLink to="/climbing">
+                  <NotebookPen size={14} aria-hidden="true" /> 등반 기록
                 </NavLink>
                 <NavLink to="/notices">
                   <Megaphone size={14} aria-hidden="true" /> 공지사항
