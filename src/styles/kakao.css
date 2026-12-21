@@ -1,0 +1,38 @@
+.kakao-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.button.button-kakao {
+  background: #fee500;
+  border-color: #fee500;
+  color: #191919;
+}
+.kakao-account > p,
+.meetup-calendar > p {
+  margin: 10px 0;
+}
+.kakao-account > small {
+  display: block;
+  margin-top: 12px;
+}
+.meetup-calendar {
+  border-top: 1px solid var(--line, #e6e8e5);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.meetup-calendar label.kakao-calendar-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  cursor: pointer;
+}
+.kakao-calendar-choice input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: #374c37;
+}
