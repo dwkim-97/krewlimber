@@ -3,6 +3,7 @@ import {Check, Clock3, KeyRound, LogOut, ShieldCheck, UserRound, Award, Camera} 
 import {useState, type FormEvent} from 'react';
 import {Navigate, useNavigate, useSearchParams} from 'react-router-dom';
 import {ClimbingSummary} from '@/components/ClimbingSummary';
+import {KakaoAccount} from '@/components/KakaoAccount';
 import '@/styles/climbing.css';
 import {Achievements} from '@/components/Achievements';
 import {Avatar, ErrorNotice, PageHeading, TextLink} from '@/components/ui';
@@ -152,6 +153,7 @@ export function Me() {
           ) : (
             <>
               {' '}
+              {approved && <KakaoAccount key={user.id} />}
               <section className="form-panel">
                 <div className="panel-title">
                   <h2>프로필</h2>

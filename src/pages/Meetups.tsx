@@ -2,6 +2,7 @@ import {CalendarDays, MapPin, Plus, Users, Zap} from 'lucide-react';
 import {useRef, useState} from 'react';
 import {Link, useParams, useSearchParams} from 'react-router-dom';
 import {api} from '@/apis/client';
+import {connectKakao, kakaoCallbackMessage} from '@/apis/kakao-account';
 import {MeetupForm} from '@/components/MeetupForm';
 import {MeetupFinish} from '@/components/MeetupFinish';
 import {MeetupResults} from '@/components/MeetupResults';
@@ -10,10 +11,12 @@ import {useResource} from '@/hooks/useResource';
 import {useSession} from '@/hooks/useSession';
 import type {Page} from '@/types/boards';
 import type {Meetup, MeetupDetail} from '@/types/meetups';
+import type {CalendarAction, MeetupCalendarStatus} from '@/types/kakao';
 import {MEETUP_CATEGORIES} from '@/consts/meetups';
 import {climbingToday} from '@/utils/climbing-date';
 import '@/styles/meetups.css';
 import '@/styles/climbing.css';
+import '@/styles/kakao.css';
 export function Meetups() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
@@ -106,6 +109,10 @@ export function MeetupPage() {
 }
 function MeetupDetailPage({id}: {id: string}) {
   const resource = useResource<{meetup: MeetupDetail}>(`/meetups/${id}`);
+  const calendarResource = useResource<MeetupCalendarStatus>(`/meetups/${id}/calendar`);
+  const [params] = useSearchParams();
+  const [addToCalendar, setAddToCalendar] = useState(false);
+  const [calendarMessage, setCalendarMessage] = useState('');
   const {user} = useSession();
   const [ending, setEnding] = useState(false),
     [busy, setBusy] = useState(false),
@@ -117,11 +124,40 @@ function MeetupDetailPage({id}: {id: string}) {
     setBusy(true);
     setError('');
     try {
-      resource.setData(
-        await api<{meetup: MeetupDetail}>(`/meetups/${id}/participation`, {method: join ? 'PUT' : 'DELETE'})
+      const result = await api<{meetup: MeetupDetail; calendar: CalendarAction | null}>(
+        `/meetups/${id}/participation`,
+        {
+          method: join ? 'PUT' : 'DELETE',
+          ...(join ? {body: JSON.stringify({addToCalendar})} : {}),
+        }
       );
+      resource.setData({meetup: result.meetup});
+      setCalendarMessage(result.calendar?.message || (join ? '참여했어요.' : '참여를 취소했어요.'));
+      calendarResource.reload();
     } catch (error) {
       setError(error instanceof Error ? error.message : '참여 상태를 변경하지 못했습니다.');
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+  }
+  async function calendarAction(action: 'connect' | 'add' | 'remove') {
+    if (saving.current) return;
+    saving.current = true;
+    setBusy(true);
+    setError('');
+    setCalendarMessage('');
+    try {
+      if (action === 'connect') await connectKakao(true, id);
+      else {
+        const result = await api<CalendarAction>(`/meetups/${id}/calendar`, {
+          method: action === 'add' ? 'POST' : 'DELETE',
+        });
+        setCalendarMessage(result.message);
+        calendarResource.reload();
+      }
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '톡캘린더를 변경하지 못했습니다.');
     } finally {
       saving.current = false;
       setBusy(false);
@@ -138,6 +174,13 @@ function MeetupDetailPage({id}: {id: string}) {
   const {meetup} = resource.data,
     host = meetup.creatorId === user?.id,
     own = meetup.participants.find(p => p.userId === user?.id);
+  const calendar = calendarResource.data;
+  const calendarReady = !!(
+    calendar?.configured &&
+    calendar.calendarEnabled &&
+    calendar.connected &&
+    calendar.calendarGranted
+  );
   function saved(meetup: MeetupDetail) {
     resource.setData({meetup});
     setEnding(false);
@@ -179,6 +222,64 @@ function MeetupDetailPage({id}: {id: string}) {
           </div>
         </dl>
         {meetup.description && <p className="meetup-description">{meetup.description}</p>}
+        <div className="meetup-calendar" aria-label="톡캘린더 등록">
+          <h3>톡캘린더</h3>
+          {calendarResource.error ? (
+            <ErrorNotice message={calendarResource.error} retry={calendarResource.reload} />
+          ) : calendarResource.loading ? (
+            <p>연결 확인 중…</p>
+          ) : calendar?.eventStatus === 'uncertain' ? (
+            <p>등록 여부를 톡캘린더에서 확인해주세요. 중복 등록을 방지하고 있어요.</p>
+          ) : calendar?.eventStatus === 'registered' ? (
+            <div className="kakao-actions">
+              <span>등록됨</span>
+              <button type="button" className="text-button" disabled={busy} onClick={() => calendarAction('remove')}>
+                일정 삭제
+              </button>
+            </div>
+          ) : !calendar?.configured || !calendar.calendarEnabled ? (
+            <p className="market-muted">톡캘린더 연동 준비 중이에요.</p>
+          ) : !calendarReady ? (
+            <button
+              type="button"
+              className="button button-kakao button-small"
+              disabled={busy}
+              onClick={() => calendarAction('connect')}
+            >
+              {calendar.connected ? '톡캘린더 이용 동의' : '카카오 계정 연결'}
+            </button>
+          ) : (
+            meetup.status === 'open' &&
+            (meetup.joined ? (
+              <button
+                type="button"
+                className="button button-kakao button-small"
+                disabled={busy}
+                onClick={() => calendarAction('add')}
+              >
+                톡캘린더에 등록
+              </button>
+            ) : (
+              <label className="kakao-calendar-choice">
+                <input
+                  type="checkbox"
+                  checked={addToCalendar}
+                  disabled={busy}
+                  onChange={event => setAddToCalendar(event.target.checked)}
+                />
+                참여 시 톡캘린더에도 등록
+              </label>
+            ))
+          )}
+          {meetup.status === 'open' && calendarReady && !calendar?.eventStatus && (
+            <p className="market-muted">종일 일정으로 등록해요.</p>
+          )}
+          {(calendarMessage || kakaoCallbackMessage(params.get('kakao'))) && (
+            <p className="notice" role="status">
+              {calendarMessage || kakaoCallbackMessage(params.get('kakao'))}
+            </p>
+          )}
+        </div>
         {meetup.status === 'open' && (
           <div className="meetup-actions">
             {!host && (

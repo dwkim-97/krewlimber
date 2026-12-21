@@ -31,6 +31,8 @@ import {registerNoticeRoutes} from './notice-routes';
 import {registerMarketRoutes} from './market-routes';
 import type {ImageStorage} from './image-storage';
 import {registerMeetupRoutes} from './meetup-routes';
+import {kakaoConfiguration, type KakaoConfig} from './kakao-client';
+import {KakaoIntegration, registerKakaoRoutes} from './kakao';
 import {registerMarketImageRoutes} from './market-images';
 import {
   usernameSchema as username,
@@ -70,6 +72,8 @@ export function createApp({
   trustProxy,
   uploadsDir = resolve('data/uploads'),
   imageStorage,
+  kakao = kakaoConfiguration(process.env),
+  kakaoRequest = fetch,
 }: {
   db: Database;
   origin: string;
@@ -77,6 +81,8 @@ export function createApp({
   trustProxy: string | false | number;
   uploadsDir?: string;
   imageStorage?: ImageStorage;
+  kakao?: KakaoConfig | null;
+  kakaoRequest?: typeof fetch;
 }) {
   const app = express();
   app.set('trust proxy', trustProxy);
@@ -270,7 +276,16 @@ export function createApp({
   registerBingoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, secureCookies);
   registerGymComments(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerClimbingRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
-  registerMeetupRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, uploadsDir, imageStorage);
+  const kakaoIntegration = new KakaoIntegration(db, kakao, origin, kakaoRequest);
+  registerKakaoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, kakaoIntegration);
+  registerMeetupRoutes(
+    app,
+    db,
+    {member: requireMember, admin: requireAdmin, audit},
+    uploadsDir,
+    kakaoIntegration,
+    imageStorage
+  );
   registerNoticeRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerMarketRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
   registerMarketImageRoutes(app, uploadsDir, {member: requireMember, admin: requireAdmin, audit}, imageStorage);
