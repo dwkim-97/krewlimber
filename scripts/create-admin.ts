@@ -2,6 +2,7 @@ import {resolve} from 'node:path';
 import {createInterface} from 'node:readline/promises';
 import {config} from 'dotenv';
 import {createAccount} from '../server/auth';
+import {migrateClubGuide} from '../server/club-guide';
 import {openPostgresDatabase} from '../server/database';
 import {environmentFile} from '../server/environment';
 import {usernameSchema, passwordSchema, nicknameSchema} from '../server/validation';
@@ -23,6 +24,7 @@ if (password !== (await readPassword('비밀번호 확인: '))) throw new Error(
 const db = openPostgresDatabase();
 try {
   await createAccount(db, {username, nickname, password, role: 'admin', status: 'approved'});
+  await migrateClubGuide(db);
   console.log(`관리자 @${username} 생성 완료. 로그인 화면에서 접속할 수 있습니다.`);
 } finally {
   await db.close();

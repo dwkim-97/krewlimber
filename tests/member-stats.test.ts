@@ -24,8 +24,6 @@ it('returns approved member roles and actual point balances without inventing ra
     expect((await agent.get('/api/members')).body.members[0]).toMatchObject({
       role: 'staff',
       points: 120,
-
-      level: 0,
     });
   } finally {
     db.close();

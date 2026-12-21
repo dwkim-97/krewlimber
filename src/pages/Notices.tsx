@@ -1,13 +1,17 @@
 import {hasManagementAccess} from '@/consts/roles';
-import {useState, type FormEvent} from 'react';
+import {lazy, Suspense, useState, type FormEvent} from 'react';
 import {ChevronLeft, ChevronRight, Pin, Plus, Search} from 'lucide-react';
-import {Link, useNavigate, useParams, useSearchParams} from 'react-router-dom';
+import {Link, Navigate, useNavigate, useParams, useSearchParams} from 'react-router-dom';
 import {EmptyState, ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {useSession} from '@/hooks/useSession';
 import {api} from '@/apis/client';
 import type {Notice, NoticeSummary, Page} from '@/types/boards';
 import '@/styles/notices.css';
+
+const NoticeMarkdown = lazy(() =>
+  import('@/components/NoticeMarkdown').then(module => ({default: module.NoticeMarkdown}))
+);
 
 function date(value: string) {
   return new Date(value).toLocaleDateString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'});
@@ -194,7 +198,9 @@ function NoticeContent({id}: {id: string}) {
               <span>조회 {notice.views.toLocaleString()}</span>
             </div>
           </header>
-          <div className="notice-body">{notice.body}</div>
+          <Suspense fallback={<Loading />}>
+            <NoticeMarkdown body={notice.body} />
+          </Suspense>
           {error && <ErrorNotice message={error} retry={null} />}
           {hasManagementAccess(user?.role) && (
             <div className="notice-actions">
@@ -285,12 +291,27 @@ function NoticeForm({notice}: {notice: Notice | null}) {
           maxLength={4000}
           rows={14}
         />
-        <small>{body.length.toLocaleString()} / 4,000자</small>
+        <small>마크다운 지원 · {body.length.toLocaleString()} / 4,000자</small>
       </label>
-      <label className="notice-pin-control">
-        <input type="checkbox" checked={pinned} onChange={event => setPinned(event.target.checked)} />
-        상단 고정
-      </label>
+      {body.trim() && (
+        <details className="notice-preview">
+          <summary>미리보기</summary>
+          <Suspense fallback={<Loading />}>
+            <NoticeMarkdown body={body} />
+          </Suspense>
+        </details>
+      )}
+      <fieldset className="notice-type" disabled={busy}>
+        <legend>공지 유형</legend>
+        <label>
+          <input type="radio" name="notice-type" checked={!pinned} onChange={() => setPinned(false)} />
+          일반 공지
+        </label>
+        <label>
+          <input type="radio" name="notice-type" checked={pinned} onChange={() => setPinned(true)} />
+          상단 고정
+        </label>
+      </fieldset>
       <div className="notice-actions">
         <Link className="button button-outline button-small" to={notice ? `/notices/${notice.id}` : '/notices'}>
           취소
@@ -301,4 +322,12 @@ function NoticeForm({notice}: {notice: Notice | null}) {
       </div>
     </form>
   );
+}
+
+export function LegacyGuideRedirect() {
+  const resource = useResource<{noticeId: string | null}>('/notices/guide');
+  if (resource.loading) return <Loading />;
+  if (resource.error) return <ErrorNotice message={resource.error} retry={resource.reload} />;
+  const id = resource.data?.noticeId;
+  return <Navigate to={id ? `/notices/${encodeURIComponent(id)}` : '/notices'} replace />;
 }

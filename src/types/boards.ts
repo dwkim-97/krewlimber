@@ -40,6 +40,9 @@ export interface PointEntry {
   createdAt: string;
 }
 export interface Wallet {
+  total: number;
+  page: number;
+  pageSize: number;
   balance: number;
   entries: PointEntry[];
 }
@@ -58,4 +61,9 @@ export interface MarketOrder {
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PointRefresh {
+  userId: string;
+  version: number;
 }

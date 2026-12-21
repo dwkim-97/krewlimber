@@ -61,7 +61,7 @@ it('loads a brand palette in ascending order and copies an existing branch witho
   fireEvent.change(screen.getByLabelText('카카오 장소 검색'), {target: {value: '더클라임 새지점'}});
   fireEvent.click(screen.getByRole('button', {name: '장소 검색'}));
   fireEvent.click(await screen.findByRole('button', {name: /선택 →/}));
-  expect(screen.getByLabelText('난이도 미리보기').textContent).toBe('파랑빨강핑크보라회색갈색검정');
+  expect(screen.getByLabelText('난이도 미리보기').textContent).toBe('흰색노랑주황초록파랑빨강핑크보라회색갈색검정');
   fireEvent.change(screen.getByLabelText('등록된 난이도 불러오기'), {target: {value: 'source'}});
   fireEvent.click(screen.getByRole('button', {name: /이 암장 등록하기/}));
   await waitFor(() => expect(saved).toHaveBeenCalledWith('new'));

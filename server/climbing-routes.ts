@@ -5,7 +5,7 @@ import type {Database} from './database';
 import {transaction} from './database';
 import type {BoardAuthorization} from './board-auth';
 import {ApiError} from './errors';
-import {getAchievements} from './progression';
+import {clearUnearnedFeaturedAchievement, getAchievements} from './progression';
 import {gymIdentity, gymDisplayName} from '../src/consts/gym-identity';
 
 const text = z.string().trim().min(1).max(100);
@@ -46,10 +46,7 @@ const visitSchema = z
         );
       }, '오늘 이전의 올바른 날짜를 입력해주세요.'),
     note: z.string().trim().max(500).default(''),
-    sends: z
-      .array(z.object({gradeId: text, count: z.number().int().min(1).max(999)}))
-      .min(1)
-      .max(50),
+    sends: z.array(z.object({gradeId: text, count: z.number().int().min(1).max(999)})).max(50),
   })
   .refine(x => new Set(x.sends.map(s => s.gradeId)).size === x.sends.length, '같은 난이도는 한 번만 입력해주세요.');
 export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAuthorization) {
@@ -76,7 +73,7 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
   async function visits(userId: string) {
     const rows = await db
       .prepare(
-        'SELECT v.*,g.name AS gymName FROM climbingVisits v JOIN gyms g ON g.id=v.gymId WHERE v.userId=? ORDER BY v.visitedOn DESC,v.createdAt DESC'
+        'SELECT v.*,g.name AS gymName,m.title AS meetupTitle,m.category FROM climbingVisits v JOIN gyms g ON g.id=v.gymId LEFT JOIN meetups m ON m.id=v.meetupId WHERE v.userId=? ORDER BY v.visitedOn DESC,v.createdAt DESC'
       )
       .all(userId);
     const sends = await db
@@ -250,7 +247,7 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
   app.post('/api/gyms/:id/grades', async (req, res) => {
     const actor = await auth.member(req),
       gymId = String(req.params.id),
-      input = gradeSchema.parse(req.body),
+      input = gradeSchema.extend({beforeGradeId: text.nullable().optional()}).parse(req.body),
       id = randomUUID();
     await transaction(db, async () => {
       await auth.member(req);
@@ -258,17 +255,25 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
         throw new ApiError(404, '암장을 찾을 수 없습니다.');
       if (await db.prepare('SELECT id FROM gymGrades WHERE gymId=? AND lower(name)=lower(?)').get(gymId, input.name))
         throw new ApiError(409, '이미 등록된 난이도입니다.');
-      const count = await db.prepare('SELECT COUNT(*) AS total FROM gymGrades WHERE gymId=?').get(gymId);
-      if (Number(count?.total ?? 0) >= 40) throw new ApiError(400, '난이도는 암장당 40개까지 등록할 수 있어요.');
-      const order = await db
-        .prepare('SELECT COALESCE(MAX(sortOrder),-1) AS value FROM gymGrades WHERE gymId=?')
-        .get(gymId);
+      const existing = await db
+        .prepare('SELECT id FROM gymGrades WHERE gymId=? ORDER BY sortOrder,createdAt,id')
+        .all(gymId);
+      if (existing.length >= 40) throw new ApiError(400, '난이도는 암장당 40개까지 등록할 수 있어요.');
+      const before = input.beforeGradeId;
+      const index = before == null ? existing.length : existing.findIndex(grade => grade.id === before);
+      if (index < 0) throw new ApiError(409, '기준 난이도가 변경됐어요. 새로고침 후 다시 추가해주세요.');
+      const orderedIds = existing.map(grade => String(grade.id));
+      orderedIds.splice(index, 0, id);
       await db
         .prepare('INSERT INTO gymGrades(id,gymId,name,color,createdBy,createdAt,sortOrder) VALUES(?,?,?,?,?,?,?)')
-        .run(id, gymId, input.name, input.color, actor.id, new Date().toISOString(), Number(order?.value ?? -1) + 1);
+        .run(id, gymId, input.name, input.color, actor.id, new Date().toISOString(), index);
+      for (const [order, gradeId] of orderedIds.entries()) {
+        await db.prepare('UPDATE gymGrades SET sortOrder=? WHERE id=?').run(order, gradeId);
+        await db.prepare('UPDATE achievementConditions SET difficultyRank=? WHERE gradeId=?').run(order + 1, gradeId);
+      }
       await auth.audit(actor.id, id, 'gym.grade.create', {gymId, ...input});
     });
-    res.status(201).json({grade: {id, gymId, ...input}});
+    res.status(201).json({grade: {id, gymId, name: input.name, color: input.color}});
   });
   app.get('/api/me/climbing', async (req, res) => {
     const user = await auth.member(req);
@@ -291,13 +296,28 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
         await auth.member(req);
         await validate(input);
         if (method === 'patch') {
-          if (!(await db.prepare('SELECT id FROM climbingVisits WHERE id=? AND userId=?').get(id, user.id)))
-            throw new ApiError(404, '기록을 찾을 수 없습니다.');
+          const existing = await db
+            .prepare('SELECT id,meetupId,gymId,visitedOn FROM climbingVisits WHERE id=? AND userId=?')
+            .get(id, user.id);
+          if (!existing) throw new ApiError(404, '기록을 찾을 수 없습니다.');
+          if (existing.meetupId) {
+            if (input.gymId !== existing.gymId || input.visitedOn !== existing.visitedOn)
+              throw new ApiError(409, '번개 기록의 날짜와 암장은 변경할 수 없습니다.');
+            const attendance = await db
+              .prepare(
+                "SELECT p.attended FROM meetupParticipants p JOIN meetups m ON m.id=p.meetupId WHERE p.meetupId=? AND p.userId=? AND m.status='finished'"
+              )
+              .get(String(existing.meetupId), user.id);
+            if (Number(attendance?.attended) !== 1)
+              throw new ApiError(403, '참석이 확인된 번개 기록만 수정할 수 있습니다.');
+          } else if (input.sends.length === 0) throw new ApiError(400, '완등 수를 1개 이상 입력해주세요.');
+
           await db
             .prepare('UPDATE climbingVisits SET gymId=?,visitedOn=?,note=?,updatedAt=? WHERE id=? AND userId=?')
             .run(input.gymId, input.visitedOn, input.note, new Date().toISOString(), id, user.id);
           await db.prepare('DELETE FROM visitSends WHERE visitId=?').run(id);
         } else {
+          if (input.sends.length === 0) throw new ApiError(400, '완등 수를 1개 이상 입력해주세요.');
           const previous = await db
             .prepare('SELECT id FROM climbingVisits WHERE userId=? AND requestId=?')
             .get(user.id, input.requestId);
@@ -331,6 +351,7 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
           await db
             .prepare('INSERT INTO visitSends(visitId,gradeId,count) VALUES(?,?,?)')
             .run(id, send.gradeId, send.count);
+        await clearUnearnedFeaturedAchievement(db, user.id);
         await auth.audit(user.id, id, `climbing.${method === 'post' ? 'create' : 'update'}`, input);
       });
       res.status(created ? 201 : 200).json({visit: (await visits(user.id)).find(v => v.id === id)});
@@ -340,13 +361,17 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
       id = String(req.params.id);
     await transaction(db, async () => {
       await auth.member(req);
+      const existing = await db.prepare('SELECT meetupId FROM climbingVisits WHERE id=? AND userId=?').get(id, user.id);
+      if (existing?.meetupId)
+        throw new ApiError(409, '번개 참석 기록은 삭제할 수 없습니다. 번개에서 완등 수를 수정해주세요.');
       const r = await db.prepare('DELETE FROM climbingVisits WHERE id=? AND userId=?').run(id, user.id);
       if (!r.changes) throw new ApiError(404, '기록을 찾을 수 없습니다.');
+      await clearUnearnedFeaturedAchievement(db, user.id);
       await auth.audit(user.id, id, 'climbing.delete', {});
     });
     res.json({ok: true});
   });
-  app.get('/api/me/level', async (req, res) => {
+  app.get('/api/me/climbing-summary', async (req, res) => {
     const user = await auth.member(req),
       rows = await visits(user.id),
       achievements = await getAchievements(db, user.id);
@@ -368,9 +393,8 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
         });
       }
     res.json({
-      level: user.level ?? 0,
       inputs: {
-        visits: rows.length,
+        visits: new Set(rows.map(v => `${v.visitedOn}:${v.gymId}`)).size,
         sends: [...byGrade.values()].reduce((n, g) => n + g.count, 0),
         gyms: new Set(rows.map(v => v.gymId)).size,
         earnedAchievements: achievements.achievements.filter(a => a.earned).map(a => ({id: a.id, name: a.name})),

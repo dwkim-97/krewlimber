@@ -1,6 +1,8 @@
 import {readFileSync, readdirSync} from 'node:fs';
 import {config} from 'dotenv';
 import {environmentFile} from '../server/environment';
+import {PostgresDatabase} from '../server/database';
+import {migrateClubGuide} from '../server/club-guide';
 import {createPostgresPool, postgresTransaction} from '../server/postgres';
 config({path: environmentFile({...process.env, PHASE: process.env.PHASE ?? 'production'}), quiet: true});
 const pool = createPostgresPool();
@@ -24,6 +26,7 @@ try {
       await client.query('INSERT INTO krew_schema_migrations(version) VALUES($1)', [version]);
     }
   });
+  await migrateClubGuide(new PostgresDatabase(pool));
   console.log('PostgreSQL migrations applied.');
 } finally {
   await pool.end();

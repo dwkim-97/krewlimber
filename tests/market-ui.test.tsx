@@ -60,7 +60,7 @@ it('retains request ID and revision after uncertain failures and changes intent 
           return new Response(JSON.stringify({error: '서버 응답을 확인하지 못했습니다.'}), {status: 503});
         throw new TypeError('응답을 받지 못했습니다.');
       }
-      if (url === '/api/me/wallet') return json({balance: 1000, entries: []});
+      if (url === '/api/me/wallet') return json({balance: 1000, entries: [], total: 0, page: 1, pageSize: 20});
       return json({product});
     })
   );
@@ -102,7 +102,8 @@ it('refreshes wallet and orders after cancelling a pending exchange', async () =
         cancelled = true;
         return json({order: {...order, status: 'cancelled'}});
       }
-      if (url === '/api/me/wallet') return json({balance: cancelled ? 1000 : 880, entries: []});
+      if (url.startsWith('/api/me/wallet'))
+        return json({balance: cancelled ? 1000 : 880, entries: [], total: 0, page: 1, pageSize: 20});
       return json({items: [{...order, status: cancelled ? 'cancelled' : 'pending'}], total: 1, page: 1, pageSize: 12});
     })
   );
@@ -123,7 +124,7 @@ it('uses the all category API value and changes category without retaining the p
     'fetch',
     vi.fn(async (url: string) => {
       paths.push(url);
-      if (url === '/api/me/wallet') return json({balance: 1000, entries: []});
+      if (url === '/api/me/wallet') return json({balance: 1000, entries: [], total: 0, page: 1, pageSize: 20});
       return json({items: [product], total: 1, page: 1, pageSize: 12});
     })
   );
@@ -149,7 +150,8 @@ it('shows a successful exchange and refreshes balance and stock', async () => {
         redeemed = true;
         return json({order});
       }
-      if (url === '/api/me/wallet') return json({balance: redeemed ? 880 : 1000, entries: []});
+      if (url === '/api/me/wallet')
+        return json({balance: redeemed ? 880 : 1000, entries: [], total: 0, page: 1, pageSize: 20});
       return json({product: {...product, stock: redeemed ? 9 : 10}});
     })
   );
@@ -269,7 +271,7 @@ it('refreshes a changed price after a definitive conflict and requires a fresh c
         }
         return json({order: {...order, points: 240, total: 240}});
       }
-      if (url === '/api/me/wallet') return json({balance: 1000, entries: []});
+      if (url === '/api/me/wallet') return json({balance: 1000, entries: [], total: 0, page: 1, pageSize: 20});
       return json({product: {...product, revision, points: revision === 1 ? 120 : 240}});
     })
   );
@@ -301,11 +303,11 @@ it('reuses a point grant request ID after a lost response and resets it on edite
       if (url === '/api/admin/points') {
         requests.push(JSON.parse(String(init.body)));
         if (requests.length < 3) throw new TypeError('응답을 받지 못했습니다.');
-        return json({balance: 150, entries: []});
+        return json({balance: 150, entries: [], total: 0, page: 1, pageSize: 20});
       }
       if (url === '/api/admin/users')
         return json({users: [{id: 'member', nickname: '크루', username: 'crew', status: 'approved'}]});
-      if (url.startsWith('/api/admin/points?')) return json({balance: 0, entries: []});
+      if (url.startsWith('/api/admin/points?')) return json({balance: 0, entries: [], total: 0, page: 1, pageSize: 20});
       return json({items: [], total: 0, page: 1, pageSize: 12});
     })
   );
@@ -342,7 +344,7 @@ it('resets a point grant request after a definitive error while retaining the fo
       }
       if (url === '/api/admin/users')
         return json({users: [{id: 'member', nickname: '크루', username: 'crew', status: 'approved'}]});
-      if (url.startsWith('/api/admin/points?')) return json({balance: 0, entries: []});
+      if (url.startsWith('/api/admin/points?')) return json({balance: 0, entries: [], total: 0, page: 1, pageSize: 20});
       return json({items: [], total: 0, page: 1, pageSize: 12});
     })
   );
