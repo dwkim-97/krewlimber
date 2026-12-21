@@ -1,10 +1,11 @@
 import {useState, type FormEvent} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
-import {api} from '@/apis/client';
-import {useResource} from '@/hooks/useResource';
+import {ClimbingColorPalette} from '@/components/ClimbingColorPalette';
 import {ErrorNotice, Loading, PageHeading} from '@/components/ui';
+import {useResource} from '@/hooks/useResource';
+import {api} from '@/apis/client';
 import {climbingToday as today} from '@/utils/climbing-date';
-import type {Gym, Visit} from '@/types/climbing';
+import type {Gym, GymGradeInput, Visit} from '@/types/climbing';
 import '@/styles/climbing.css';
 export function Climbing() {
   const catalog = useResource<{gyms: Gym[]}>('/gyms'),
@@ -61,12 +62,12 @@ export function Climbing() {
       setBusy(false);
     }
   }
-  async function addGrade() {
+  async function addGrade(grade: GymGradeInput) {
     if (!gym) return;
     setBusy(true);
     setError('');
     try {
-      await api(`/gyms/${gym.id}/grades`, {method: 'POST', body: JSON.stringify({name: gradeName, color: gradeColor})});
+      await api(`/gyms/${gym.id}/grades`, {method: 'POST', body: JSON.stringify(grade)});
       catalog.reload();
       setAddingGrade(false);
       setGradeName('');
@@ -175,8 +176,9 @@ export function Climbing() {
                     </button>
                   </div>
                   <p className="climbing-help">
-                    암장 현장의 색상·등급을 기준으로 기록해주세요. 아래 목록은 회원들이 함께 관리합니다.
+                    현장의 난이도 스티커 색상으로 기록해주세요. 홀드 색상과 다를 수 있어요.
                   </p>
+                  <ClimbingColorPalette key={gym.id} grades={gym.grades} disabled={busy} onSelect={addGrade} />
                   <div className="grade-counters">
                     {gym.grades.map(g => (
                       <div className="grade-counter" key={g.id}>
@@ -219,7 +221,7 @@ export function Climbing() {
                       </div>
                     ))}
                   </div>
-                  {!gym.grades.length && <p>아직 등록된 난이도가 없어요. 색상 또는 등급 이름을 추가해주세요.</p>}
+                  {!gym.grades.length && <p>위 기본 색상을 선택하거나 난이도를 직접 추가해주세요.</p>}
                   {addingGrade && (
                     <div className="grade-add">
                       <label>
@@ -239,7 +241,7 @@ export function Climbing() {
                         type="button"
                         className="button button-outline button-small"
                         disabled={!gradeName.trim()}
-                        onClick={addGrade}
+                        onClick={() => addGrade({name: gradeName, color: gradeColor, beforeGradeId: null})}
                       >
                         난이도 등록
                       </button>

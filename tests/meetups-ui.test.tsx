@@ -175,3 +175,33 @@ it('reuses uploaded photos when reopening a completion form', () => {
   fireEvent.click(screen.getByRole('button', {name: '사진 1 선택'}));
   expect(screen.getByRole('button', {name: '종료 확정'}).hasAttribute('disabled')).toBe(false);
 });
+
+it('adds a preset in meetup results without losing unsaved counts', async () => {
+  let submitted: unknown = null;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (path: string, init: RequestInit) => {
+      if (path === '/api/gyms/gym/grades') {
+        expect(JSON.parse(String(init.body))).toEqual({name: '핑크', color: '#de88b0', beforeGradeId: null});
+        return json({grade: {id: 'pink', gymId: 'gym', name: '핑크', color: '#de88b0'}});
+      }
+      submitted = JSON.parse(String(init.body));
+      return json({meetup});
+    })
+  );
+  render(<MeetupResults meetup={{...meetup, status: 'finished'}} onSaved={() => {}} />);
+  fireEvent.change(screen.getByLabelText('빨강'), {target: {value: '50'}});
+  fireEvent.click(screen.getByRole('button', {name: '핑크 추가'}));
+  fireEvent.change(screen.getByLabelText('핑크 난이도 위치'), {target: {value: 'null'}});
+  fireEvent.click(screen.getByRole('button', {name: '색상 추가'}));
+  fireEvent.change(await screen.findByLabelText('핑크'), {target: {value: '3'}});
+  fireEvent.click(screen.getByRole('button', {name: '완등 기록 저장'}));
+  await waitFor(() =>
+    expect(submitted).toEqual({
+      sends: [
+        {gradeId: 'red', count: 50},
+        {gradeId: 'pink', count: 3},
+      ],
+    })
+  );
+});

@@ -209,7 +209,10 @@ it.each(['sqlite', 'postgres'])(
         await db
           .prepare('INSERT INTO gyms(id,name,brandName,branchName,address,createdAt) VALUES(?,?,?,?,?,?)')
           .run(gymId, name, brand, 'A', '', '2026-01-01');
-        for (const [index, color] of ['red', '분홍', '보라색'].entries())
+        for (const [index, color] of (gymId === 'branch-b'
+          ? ['빨강색', '핑크색', '퍼플']
+          : ['red', '분홍', '보라색']
+        ).entries())
           await db
             .prepare('INSERT INTO gymGrades(id,gymId,name,color,createdAt,sortOrder) VALUES(?,?,?,?,?,?)')
             .run(`${gymId}-${index}`, gymId, color, '#888888', '2026-01-01', index);

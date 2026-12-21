@@ -112,3 +112,46 @@ it('shows the date, gym and meetup source, and edits a confirmed meetup result w
     Element.prototype.scrollIntoView = scroll;
   }
 });
+
+it('adds a default color to an existing gym and retains the other counts and memo', async () => {
+  const gray = {id: 'gray', gymId: 'gym', name: '회색', color: '#888888'};
+  const red = {id: 'red', gymId: 'gym', name: '빨강', color: '#d85c5b'};
+  let grades = [gray];
+  let submitted: unknown = null;
+  const fetcher = vi.fn(async (path: string, init: RequestInit) => {
+    if (path === '/api/gyms/gym/grades') {
+      expect(JSON.parse(String(init.body))).toEqual({name: '빨강', color: '#d85c5b', beforeGradeId: 'gray'});
+      grades = [...grades, red];
+      return new Response(JSON.stringify({grade: red}));
+    }
+    if (path === '/api/gyms') return new Response(JSON.stringify({gyms: [{id: 'gym', name: '암장', grades}]}));
+    if (init.method === 'POST') {
+      submitted = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({}));
+    }
+    return new Response(JSON.stringify({visits: []}));
+  });
+  vi.stubGlobal('fetch', fetcher);
+  render(
+    <MemoryRouter initialEntries={['/climbing?gym=gym']}>
+      <Climbing />
+    </MemoryRouter>
+  );
+  fireEvent.change(await screen.findByRole('spinbutton', {name: '회색'}), {target: {value: '2'}});
+  fireEvent.change(screen.getByLabelText('한 줄 메모 (선택)'), {target: {value: '기본 색상 테스트'}});
+  fireEvent.click(screen.getByRole('button', {name: '빨강 추가'}));
+  fireEvent.change(screen.getByLabelText('빨강 난이도 위치'), {target: {value: JSON.stringify('gray')}});
+  fireEvent.click(screen.getByRole('button', {name: '색상 추가'}));
+  fireEvent.change(await screen.findByRole('spinbutton', {name: '빨강'}), {target: {value: '50'}});
+  expect((screen.getByRole('spinbutton', {name: '회색'}) as HTMLInputElement).value).toBe('2');
+  fireEvent.click(screen.getByRole('button', {name: '기록 저장'}));
+  await waitFor(() =>
+    expect(submitted).toMatchObject({
+      note: '기본 색상 테스트',
+      sends: [
+        {gradeId: 'gray', count: 2},
+        {gradeId: 'red', count: 50},
+      ],
+    })
+  );
+});
