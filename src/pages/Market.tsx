@@ -94,7 +94,6 @@ export function Market() {
       )}
       <section className="market-intro">
         <div>
-          <span className="market-eyebrow">CLIMB TOGETHER, GET MORE.</span>
           <h2>
             크루의 일상에
             <br />
@@ -119,11 +118,12 @@ export function Market() {
       </section>
       {wallet.error && <ErrorNotice message={wallet.error} retry={wallet.reload} />}
       <div className="market-toolbar">
-        <div className="market-categories" aria-label="상품 카테고리">
+        <div className="market-categories" role="group" aria-label="상품 카테고리">
           {categories.map(item => (
             <button
               key={item.id}
               className={category === item.id ? 'active' : ''}
+              aria-pressed={category === item.id}
               onClick={() => setParams({q, category: item.id, page: '1'})}
             >
               {item.label}
@@ -282,7 +282,6 @@ function ProductDetailContent({id}: {id: string}) {
           <div className="product-detail">
             <ProductVisual key={item.id} product={item} />
             <div className="product-detail-info">
-              <span className="market-eyebrow">KREW SELECT</span>
               <h1>{item.name}</h1>
               <p className="product-description">{item.description}</p>
               <strong className="product-detail-price">

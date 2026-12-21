@@ -22,7 +22,6 @@ export function Bingo() {
     <div className="page-shell bingo-page">
       <header className="bingo-heading">
         <div>
-          <p className="bingo-eyebrow">KREW EVENT</p>
           <h1>우리 조 빙고</h1>
         </div>
         <button

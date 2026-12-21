@@ -14,7 +14,7 @@ import {
   Zap,
   NotebookPen,
 } from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Link, NavLink, Outlet, useLocation} from 'react-router-dom';
 import {BrandLogo} from '@/components/BrandLogo';
 import {useSession} from '@/hooks/useSession';
@@ -22,7 +22,26 @@ import {useSession} from '@/hooks/useSession';
 export function Layout() {
   const {user} = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const {pathname, hash} = useLocation();
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuToggle.current?.focus();
+    }
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false);
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
+  }, [menuOpen]);
   useEffect(() => {
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -35,12 +54,13 @@ export function Layout() {
       <a className="skip-link" href="#main">
         본문으로 이동
       </a>
-      <header className="site-header">
+      <header className="site-header" ref={header}>
         <div className="header-inner">
           <Link to="/" className="brand-link" aria-label="크루라이머 홈" onClick={() => setMenuOpen(false)}>
             <BrandLogo />
           </Link>
           <button
+            ref={menuToggle}
             className="menu-toggle"
             aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
             aria-expanded={menuOpen}

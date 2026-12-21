@@ -1,6 +1,6 @@
 import {conditionLabel} from '@/consts/achievement-conditions';
 import {Award, Check, LockKeyhole, Search, Sparkles} from 'lucide-react';
-import {useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import {InfoButton} from '@/components/InfoButton';
 import {EmptyState, ErrorNotice, Loading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
@@ -14,6 +14,11 @@ export function Achievements() {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const detail = useRef<HTMLElement>(null);
+  const detailId = useId();
+  useEffect(() => {
+    if (highlighted && window.innerWidth <= 760) detail.current?.scrollIntoView({block: 'nearest'});
+  }, [highlighted]);
   const collection = resource.data;
   if (resource.loading) return <Loading />;
   if (resource.error) return <ErrorNotice message={resource.error} retry={resource.reload} />;
@@ -48,11 +53,19 @@ export function Achievements() {
   return (
     <section className="achievements-panel">
       <div className="achievement-toolbar">
-        <div className="tabs" aria-label="업적 보기">
-          <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
+        <div className="tabs" role="group" aria-label="업적 보기">
+          <button
+            className={filter === 'all' ? 'active' : ''}
+            aria-pressed={filter === 'all'}
+            onClick={() => setFilter('all')}
+          >
             전체 {collection.achievements.length}
           </button>
-          <button className={filter === 'earned' ? 'active' : ''} onClick={() => setFilter('earned')}>
+          <button
+            className={filter === 'earned' ? 'active' : ''}
+            aria-pressed={filter === 'earned'}
+            onClick={() => setFilter('earned')}
+          >
             획득 {owned}
           </button>
         </div>
@@ -76,6 +89,7 @@ export function Achievements() {
                   className={`achievement-row ${item.earned ? 'earned' : 'locked'} ${item.id === selected?.id ? 'selected' : ''}`}
                   onClick={() => setHighlighted(item.id)}
                   aria-pressed={selected?.id === item.id}
+                  aria-controls={detailId}
                 >
                   <span className="achievement-mark">
                     {item.earned ? <Award size={22} /> : <LockKeyhole size={19} />}
@@ -109,7 +123,7 @@ export function Achievements() {
             <p className="list-empty">해당하는 업적이 없어요.</p>
           )}
         </div>
-        <aside className="achievement-detail">
+        <aside className="achievement-detail" ref={detail} id={detailId} aria-label="선택한 업적">
           {selected ? (
             <>
               <span className="detail-status">

@@ -81,6 +81,7 @@ it('groups current admin tools and opens standalone point administration without
   expect(screen.getByRole('navigation', {name: '운영 관리 바로가기'})).toBeTruthy();
   expect(screen.getByRole('link', {name: /암장 관리/}).getAttribute('href')).toBe('/gyms');
   expect(screen.getByRole('link', {name: /번개 확인/}).getAttribute('href')).toBe('/meetups');
+  expect(screen.getByRole('link', {name: /빙고 운영/}).getAttribute('href')).toBe('/event/bingo/admin');
   fireEvent.click(screen.getByRole('button', {name: '포인트 관리'}));
   await screen.findByRole('heading', {name: '포인트 지급·정정'});
   expect(screen.queryByRole('button', {name: '상품 관리'})).toBeNull();

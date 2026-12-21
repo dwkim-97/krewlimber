@@ -19,7 +19,7 @@ export function AchievementHub() {
           </Link>
         )}
       </PageHeading>
-      <div className="tabs achievement-hub-tabs" aria-label="업적 메뉴">
+      <div className="tabs achievement-hub-tabs" role="group" aria-label="업적 메뉴">
         <button className={!hall ? 'active' : ''} aria-pressed={!hall} onClick={() => setParams({tab: 'list'})}>
           <Award size={16} />
           업적 목록
@@ -31,8 +31,8 @@ export function AchievementHub() {
       </div>
       <p className="achievement-hub-description">
         {hall
-          ? '분기별 활동 기록으로 선정하는 타이틀과 순위예요. 동점자는 함께 표시됩니다.'
-          : '누적 기록으로 조건을 달성하는 업적이에요. 모든 업적과 내 달성 현황을 확인하고 대표 업적을 선택할 수 있어요.'}
+          ? '분기별 활동 1위에게 주는 타이틀이에요. 동점은 공동 수상합니다.'
+          : '달성한 업적을 대표로 골라 멤버 목록에 표시해보세요.'}
       </p>
       {hall ? <HallOfFame embedded /> : <Achievements />}
     </div>

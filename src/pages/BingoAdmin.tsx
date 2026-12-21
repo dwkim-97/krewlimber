@@ -105,9 +105,7 @@ export function BingoAdmin() {
     <div className="page-shell bingo-admin-page">
       <div className="bingo-admin-heading">
         <div>
-          <span className="eyebrow">EVENT CONTROL</span>
           <h1>빙고 운영</h1>
-          <p>조를 준비하고, 함께 시작하고, 결과를 확인해요.</p>
         </div>
         <Link to="/event/bingo" className="button button-outline">
           참가 화면
