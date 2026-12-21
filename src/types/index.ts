@@ -7,9 +7,7 @@ export interface Profile {
   instagramUrl: string;
   fullName: string;
   nickname: string;
-  bio: string;
-  location: string;
-  gym: string;
+  company: string;
   grade: Grade;
 }
 
@@ -27,6 +25,7 @@ export interface MemberProfile extends Profile {
 }
 
 export interface Member extends MemberProfile {
+  rating: number;
   role: Role;
   points: number;
   titles: TitleBadge[];

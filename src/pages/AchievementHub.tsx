@@ -32,7 +32,7 @@ export function AchievementHub() {
       <p className="achievement-hub-description">
         {hall
           ? '분기별 활동 1위에게 주는 타이틀이에요. 동점은 공동 수상합니다.'
-          : '달성한 업적을 대표로 골라 멤버 목록에 표시해보세요.'}
+          : '달성한 업적을 대표로 골라 대시보드에 표시해보세요.'}
       </p>
       {hall ? <HallOfFame embedded /> : <Achievements />}
     </div>

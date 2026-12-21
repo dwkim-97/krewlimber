@@ -123,6 +123,7 @@ it('clears the previous account achievements when the active session changes', a
   );
   const user: User = {
     instagramUrl: '',
+    company: '카카오',
     fullName: '홍길동',
     id: 'a',
     username: 'account.a',
@@ -130,9 +131,6 @@ it('clears the previous account achievements when the active session changes', a
     role: 'member',
     status: 'approved',
     grade: 'V1',
-    bio: '',
-    location: '',
-    gym: '',
     createdAt: '2026-01-01',
   };
   const tree = (account: User) => (

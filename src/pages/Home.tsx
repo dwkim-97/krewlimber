@@ -44,11 +44,11 @@ export function Home() {
           <h2>등반 기록</h2>
           <ArrowUpRight size={22} />
         </Link>
-        <Link to="/members">
+        <Link to="/dashboard">
           <span className="dashboard-icon">
             <Users size={24} />
           </span>
-          <h2>멤버</h2>
+          <h2>대시보드</h2>
           <ArrowUpRight size={22} />
         </Link>
         <Link to="/achievements?tab=hall">

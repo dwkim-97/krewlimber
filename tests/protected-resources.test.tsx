@@ -22,6 +22,7 @@ it('removes old private resources immediately when the authenticated member chan
   );
   const user: User = {
     instagramUrl: '',
+    company: '카카오',
     fullName: '홍길동',
     id: 'a',
     username: 'account.a',
@@ -29,9 +30,6 @@ it('removes old private resources immediately when the authenticated member chan
     role: 'member',
     status: 'approved',
     grade: 'V1',
-    bio: '',
-    gym: '',
-    location: '',
     createdAt: '2026-01-01',
   };
   const view = (account: User) => (

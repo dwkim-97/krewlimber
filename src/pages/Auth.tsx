@@ -1,6 +1,7 @@
 import {ArrowUpRight, Check, KeyRound} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
 import {Link, Navigate, useLocation, useNavigate} from 'react-router-dom';
+import {CompanyField} from '@/components/CompanyField';
 import {ErrorNotice, Loading} from '@/components/ui';
 import {useSession} from '@/hooks/useSession';
 import {api} from '@/apis/client';
@@ -32,7 +33,9 @@ export function Auth({mode}: {mode: 'login' | 'signup' | 'recover'}) {
         : {
             username: form.get('username'),
             password,
-            ...(signup ? {nickname: form.get('nickname'), fullName: form.get('fullName')} : {}),
+            ...(signup
+              ? {nickname: form.get('nickname'), fullName: form.get('fullName'), company: form.get('company')}
+              : {}),
           };
       await api(`/auth/${recovery ? 'recover' : mode}`, {method: 'POST', body: JSON.stringify(payload)});
       const nextUser = await refresh();
@@ -100,6 +103,7 @@ export function Auth({mode}: {mode: 'login' | 'signup' | 'recover'}) {
                 />
               </label>
             )}
+            {signup && <CompanyField defaultValue="" />}
             {recovery && (
               <label>
                 운영진이 전달한 복구 코드

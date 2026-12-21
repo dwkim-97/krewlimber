@@ -2,6 +2,7 @@ import {ROLE_LABELS} from '@/consts/roles';
 import {Check, Clock3, KeyRound, LogOut, ShieldCheck, UserRound, Award, Camera} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
 import {Navigate, useNavigate, useSearchParams} from 'react-router-dom';
+import {CompanyField} from '@/components/CompanyField';
 import {ClimbingSummary} from '@/components/ClimbingSummary';
 import {KakaoAccount} from '@/components/KakaoAccount';
 import '@/styles/climbing.css';
@@ -213,35 +214,8 @@ export function Me() {
                         spellCheck={false}
                       />
                     </label>
-                    <label>
-                      주 활동 지역
-                      <input
-                        name="location"
-                        defaultValue={user.location}
-                        placeholder="예: 서울 · 경기"
-                        maxLength={30}
-                      />
-                    </label>
-                    <label>
-                      주 활동 암장
-                      <input
-                        name="gym"
-                        defaultValue={user.gym}
-                        placeholder="자주 오르는 암장을 알려주세요"
-                        maxLength={50}
-                      />
-                    </label>
+                    <CompanyField defaultValue={user.company} />
                   </div>
-                  <label>
-                    한 줄 소개
-                    <textarea
-                      name="bio"
-                      defaultValue={user.bio}
-                      placeholder="어떤 클라이머인가요? 크루에게 나를 소개해보세요."
-                      maxLength={200}
-                      rows={3}
-                    />
-                  </label>
                   <div className="form-footer">
                     {error && <ErrorNotice message={error} retry={null} />}
                     {message && (

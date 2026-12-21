@@ -166,6 +166,13 @@ export function openDatabase(path: string) {
   db.exec(kakaoSchema);
   if (
     !db
+      .prepare('PRAGMA table_info(users)')
+      .all()
+      .some(column => column.name === 'company')
+  )
+    db.exec("ALTER TABLE users ADD COLUMN company TEXT NOT NULL DEFAULT '';");
+  if (
+    !db
       .prepare('PRAGMA table_info(climbingVisits)')
       .all()
       .some(c => c.name === 'meetupId')

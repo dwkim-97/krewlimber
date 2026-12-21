@@ -7,7 +7,7 @@ import {
   Megaphone,
   Coins,
   Trophy,
-  Users,
+  LayoutDashboard,
   ShieldCheck,
   UserRound,
   LogIn,
@@ -80,32 +80,26 @@ export function Layout() {
                 <NavLink to="/" end>
                   <Mountain size={14} aria-hidden="true" /> 베이스캠프
                 </NavLink>
+                <NavLink to="/notices">
+                  <Megaphone size={14} aria-hidden="true" /> 공지사항
+                </NavLink>
+                <span className="nav-group-divider" aria-hidden="true" />
                 <NavLink to="/meetups">
                   <Zap size={14} aria-hidden="true" /> 번개
                 </NavLink>
                 <NavLink to="/climbing">
                   <NotebookPen size={14} aria-hidden="true" /> 등반 기록
                 </NavLink>
-                <NavLink to="/notices">
-                  <Megaphone size={14} aria-hidden="true" /> 공지사항
+                <NavLink to="/dashboard">
+                  <LayoutDashboard size={14} aria-hidden="true" /> 대시보드
+                </NavLink>
+                <NavLink to="/achievements">
+                  <Trophy size={14} aria-hidden="true" /> 업적
                 </NavLink>
                 <span className="nav-group-divider" aria-hidden="true" />
                 <NavLink to="/me/orders">
                   <Coins size={14} aria-hidden="true" /> 포인트
                 </NavLink>
-                <span className="nav-group-divider" aria-hidden="true" />
-                <NavLink to="/achievements">
-                  <Trophy size={14} aria-hidden="true" /> 업적
-                </NavLink>
-                <NavLink to="/members">
-                  <Users size={14} aria-hidden="true" /> 멤버
-                </NavLink>
-                {hasManagementAccess(user.role) && (
-                  <NavLink to="/admin">
-                    <ShieldCheck size={14} aria-hidden="true" /> 관리
-                  </NavLink>
-                )}
-                <span className="nav-divider" aria-hidden="true" />
               </>
             )}
             {user ? (
@@ -121,6 +115,14 @@ export function Layout() {
                   회원 가입
                   <ArrowUpRight size={16} />
                 </Link>
+              </>
+            )}
+            {user?.status === 'approved' && hasManagementAccess(user.role) && (
+              <>
+                <span className="nav-group-divider" aria-hidden="true" />
+                <NavLink to="/admin">
+                  <ShieldCheck size={14} aria-hidden="true" /> 관리
+                </NavLink>
               </>
             )}
           </nav>

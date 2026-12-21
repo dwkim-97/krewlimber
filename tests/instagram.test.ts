@@ -8,7 +8,7 @@ import {openPostgresTestDatabase} from './postgres-test-db';
 
 const origin = 'http://localhost:4173';
 const password = 'instagram test password';
-const profile = {nickname: '인스타', bio: '함께 올라요', location: '판교', gym: '더클라임', grade: 'V3'};
+const profile = {nickname: '인스타', company: '카카오', grade: 'V3'};
 
 describe.each([
   ['SQLite', () => openDatabase(':memory:')],

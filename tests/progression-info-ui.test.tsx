@@ -3,7 +3,7 @@ import {cleanup, fireEvent, render, screen, within} from '@testing-library/react
 import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import {TitleList} from '../src/components/TitleList';
 import {Achievements} from '../src/components/Achievements';
-import {Members} from '../src/pages/Members';
+import {Dashboard} from '../src/pages/Dashboard';
 import type {Member, TitleCategory} from '../src/types';
 
 beforeEach(() => {
@@ -57,15 +57,15 @@ it('explains a member title quarter and featured achievement condition', async (
   const member: Member = {
     role: 'member',
     points: 120,
+    rating: 0,
 
     instagramUrl: '',
+
+    company: '카카오',
     fullName: '홍길동',
     id: 'a',
     nickname: '에이든',
     grade: 'V6',
-    bio: '',
-    gym: '',
-    location: '',
     createdAt: '2026-01-01',
     titles: [title],
     featuredAchievement: {id: 'red50', name: '적색경보 해제', description: '[더클라임] 빨강 문제 50개 완등'},
@@ -74,7 +74,7 @@ it('explains a member title quarter and featured achievement condition', async (
     'fetch',
     vi.fn(async () => new Response(JSON.stringify({members: [member]})))
   );
-  render(<Members />);
+  render(<Dashboard />);
   fireEvent.click(await screen.findByRole('button', {name: '암장 지박령 정보'}));
   const titleDialog = screen.getByRole('dialog', {name: '암장 지박령'});
   expect(within(titleDialog).getByText(/2026년 4분기/)).toBeTruthy();

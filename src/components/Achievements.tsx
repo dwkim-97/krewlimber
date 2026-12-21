@@ -164,7 +164,7 @@ export function Achievements() {
                 {busy ? '저장 중…' : selected.featured ? '대표 업적 해제' : '대표로 선택'}
                 {selected.featured ? <Check size={17} /> : <Award size={17} />}
               </button>
-              <small>대표 업적은 멤버 목록에 표시됩니다.</small>
+              <small>대표 업적은 대시보드에 표시됩니다.</small>
             </>
           ) : (
             <p>목록에서 업적을 선택해주세요.</p>

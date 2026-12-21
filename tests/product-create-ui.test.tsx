@@ -10,16 +10,14 @@ import type {User} from '../src/types';
 
 const user: User = {
   instagramUrl: '',
+  company: '카카오',
   fullName: '홍길동',
   id: 'admin',
   username: 'test.admin',
   nickname: '운영진',
   role: 'admin',
   status: 'approved',
-  bio: '',
   grade: '입문',
-  location: '',
-  gym: '',
   createdAt: '2026-11-06T00:00:00Z',
 };
 const json = (value: unknown) => new Response(JSON.stringify(value));

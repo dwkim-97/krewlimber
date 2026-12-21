@@ -12,13 +12,17 @@ it('stores a Korean signup name separately from nickname and exposes it in own p
     const signedUp = await agent
       .post('/api/auth/signup')
       .set('Origin', origin)
-      .send({username: 'name.member', password: '1234', nickname: '클라이머', fullName: '김성수'});
+      .send({username: 'name.member', password: '1234', nickname: '클라이머', fullName: '김성수', company: '카카오'});
     expect(signedUp.status).toBe(201);
-    expect(signedUp.body.user).toMatchObject({fullName: '김성수', nickname: '클라이머'});
+    expect(signedUp.body.user).toMatchObject({fullName: '김성수', company: '카카오', nickname: '클라이머'});
     expect((await agent.get('/api/me')).body.user.fullName).toBe('김성수');
     await db.prepare("UPDATE users SET status='approved' WHERE username=?").run('name.member');
-    expect((await agent.get('/api/members')).body.members[0]).toMatchObject({fullName: '김성수', nickname: '클라이머'});
-    const profile = {nickname: '새닉네임', bio: '', location: '', gym: '', grade: '입문'};
+    expect((await agent.get('/api/members')).body.members[0]).toMatchObject({
+      fullName: '김성수',
+      company: '카카오',
+      nickname: '클라이머',
+    });
+    const profile = {nickname: '새닉네임', company: '카카오', grade: '입문'};
     expect((await agent.patch('/api/me').set('Origin', origin).send(profile)).status).toBe(200);
     expect((await agent.get('/api/me')).body.user.fullName).toBe('김성수');
     const updated = await agent
