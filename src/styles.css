@@ -1108,9 +1108,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   .nav-divider {
     margin: 0;
   }
-  .brand {
-    width: 168px;
-  }
   .brand img {
     width: 215px;
     height: 121px;
@@ -1286,7 +1283,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     padding: 20px;
   }
   .brand {
-    width: 166px;
     height: 38px;
   }
   .pill {
