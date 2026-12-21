@@ -10,6 +10,8 @@ import {localImageStorage, prepareImage, type ImageStorage} from './image-storag
 import {meetupDetail, meetupHash, meetupList, meetupRow, requireMeetupCreator, resolveMeetupGym} from './meetups';
 import {MAX_MEETUP_PARTICIPANTS, MAX_MEETUP_PHOTOS, SIMILAR_MEETUP_WARNING} from '../src/consts/meetups';
 import {climbingToday} from '../src/utils/climbing-date';
+import type {KakaoIntegration} from './kakao';
+import type {CalendarAction} from '../src/types/kakao';
 const calendarDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -26,6 +28,7 @@ export function registerMeetupRoutes(
   db: Database,
   auth: BoardAuthorization,
   uploadsDir: string,
+  calendar: KakaoIntegration,
   imageStorage: ImageStorage = localImageStorage(uploadsDir)
 ) {
   app.get('/api/meetups', async (req, res) => {
@@ -116,6 +119,12 @@ export function registerMeetupRoutes(
     app[method]('/api/meetups/:id/participation', async (req, res) => {
       const user = await auth.member(req),
         id = String(req.params.id);
+      const addToCalendar =
+        method === 'put' &&
+        z
+          .object({addToCalendar: z.boolean().default(false)})
+          .strict()
+          .parse(req.body ?? {}).addToCalendar;
       await transaction(db, async () => {
         await auth.member(req);
         const row = await meetupRow(db, id);
@@ -135,7 +144,18 @@ export function registerMeetupRoutes(
             .run(id, user.id, new Date().toISOString());
         else await db.prepare('DELETE FROM meetupParticipants WHERE meetupId=? AND userId=?').run(id, user.id);
       });
-      res.json({meetup: await meetupDetail(db, id, user.id)});
+      let calendarResult: CalendarAction | null = null;
+      if (method === 'delete' || addToCalendar) {
+        try {
+          calendarResult = await calendar[method === 'delete' ? 'remove' : 'add'](id, user.id);
+        } catch {
+          calendarResult = {
+            status: 'failed',
+            message: '참여 상태는 저장했지만 톡캘린더 처리를 완료하지 못했어요. 등록 상태를 확인해주세요.',
+          };
+        }
+      }
+      res.json({meetup: await meetupDetail(db, id, user.id), calendar: calendarResult});
     });
   const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
   app.post(

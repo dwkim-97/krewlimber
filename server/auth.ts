@@ -69,7 +69,7 @@ export async function createAccount(
   return (await db.prepare(`SELECT ${userColumns} FROM users WHERE id = ?`).get(id)) as unknown as User;
 }
 
-function sessionToken(req: Request) {
+export function sessionToken(req: Request) {
   const cookie = req.headers.cookie
     ?.split(';')
     .map(part => part.trim())

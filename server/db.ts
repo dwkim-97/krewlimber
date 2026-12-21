@@ -1,4 +1,5 @@
 import {meetupSchema} from './meetup-schema';
+import {kakaoSchema} from './kakao-schema';
 import {bingoSchema} from './bingo-schema';
 import {gymIdentity} from '../src/consts/gym-identity';
 import {mkdirSync, chmodSync} from 'node:fs';
@@ -162,6 +163,7 @@ export function openDatabase(path: string) {
   db.exec(climbingSchema);
   db.exec(bingoSchema);
   db.exec(meetupSchema);
+  db.exec(kakaoSchema);
   if (
     !db
       .prepare('PRAGMA table_info(climbingVisits)')
