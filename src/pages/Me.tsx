@@ -1,3 +1,4 @@
+import {KyubeyAccount} from '@/components/KyubeyAccount';
 import {ROLE_LABELS} from '@/consts/roles';
 import {Check, Clock3, KeyRound, LogOut, ShieldCheck, UserRound, Award, Camera} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
@@ -166,6 +167,7 @@ export function Me() {
             <>
               {' '}
               {approved && <KakaoAccount key={user.id} />}
+              {approved && <KyubeyAccount key={`kyubey-${user.id}`} />}
               <section className="form-panel">
                 <div className="panel-title">
                   <h2>프로필</h2>

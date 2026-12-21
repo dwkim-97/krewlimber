@@ -1,3 +1,5 @@
+import {kyubeyConfiguration, type KyubeyConfig} from './kyubey';
+import {KYUBEY_PATH, registerKyubeyRoutes} from './kyubey-routes';
 import {hasManagementAccess} from '../src/consts/roles';
 import {randomBytes, randomUUID} from 'node:crypto';
 import {PostgresDatabase, type Database} from './database';
@@ -74,6 +76,7 @@ export function createApp({
   imageStorage,
   kakao = kakaoConfiguration(process.env),
   kakaoRequest = fetch,
+  kyubey = kyubeyConfiguration(process.env),
 }: {
   db: Database;
   origin: string;
@@ -83,6 +86,7 @@ export function createApp({
   imageStorage?: ImageStorage;
   kakao?: KakaoConfig | null;
   kakaoRequest?: typeof fetch;
+  kyubey?: KyubeyConfig | null;
 }) {
   const app = express();
   app.set('trust proxy', trustProxy);
@@ -105,7 +109,11 @@ export function createApp({
   app.use(express.json({limit: '16kb'}));
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin !== origin) {
+    if (
+      !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+      req.headers.origin !== origin &&
+      !(req.method === 'POST' && req.path === KYUBEY_PATH.slice(4))
+    ) {
       return res.status(403).json({error: '요청 출처를 확인할 수 없습니다. 페이지를 새로고침해주세요.'});
     }
     next();
@@ -285,6 +293,7 @@ export function createApp({
   });
   registerBingoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, secureCookies);
   registerGymComments(app, db, {member: requireMember, admin: requireAdmin, audit});
+  registerKyubeyRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, kyubey);
   registerClimbingRoutes(app, db, {member: requireMember, admin: requireAdmin, audit});
   const kakaoIntegration = new KakaoIntegration(db, kakao, origin, kakaoRequest);
   registerKakaoRoutes(app, db, {member: requireMember, admin: requireAdmin, audit}, kakaoIntegration);

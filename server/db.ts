@@ -1,3 +1,4 @@
+import {kyubeySchema} from './kyubey-schema';
 import {meetupSchema} from './meetup-schema';
 import {kakaoSchema} from './kakao-schema';
 import {bingoSchema} from './bingo-schema';
@@ -279,6 +280,7 @@ export function openDatabase(path: string) {
   db.exec(
     "INSERT OR IGNORE INTO gyms(id,name,address,createdAt) VALUES('gym-climbingpark-gangnam','클라이밍파크 강남점','','2026-11-06'),('gym-theclimb-gangnam','더클라임 강남점','','2026-11-06'); INSERT OR IGNORE INTO gymGrades(id,gymId,name,color,createdAt) VALUES('park-gray','gym-climbingpark-gangnam','회색','#888888','2026-11-06'),('climb-purple','gym-theclimb-gangnam','보라','#8654ad','2026-11-06');"
   );
+  db.exec(kyubeySchema);
   return db;
 }
 
