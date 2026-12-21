@@ -6,13 +6,13 @@ import {
   Mountain,
   Megaphone,
   BookOpen,
-  MapPinned,
+  ShoppingBag,
+  Coins,
   Trophy,
   Users,
   ShieldCheck,
   UserRound,
   LogIn,
-  Grid3X3,
 } from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {Link, NavLink, Outlet, useLocation} from 'react-router-dom';
@@ -67,13 +67,16 @@ export function Layout() {
                   <BookOpen size={14} aria-hidden="true" /> 이용 안내
                 </NavLink>
                 <span className="nav-group-divider" aria-hidden="true" />
-                <NavLink to="/gyms">
-                  <MapPinned size={14} aria-hidden="true" /> 암장지도
+                <NavLink to="/market">
+                  <ShoppingBag size={14} aria-hidden="true" /> 포인트 마켓
                 </NavLink>
+                <NavLink to="/me/orders">
+                  <Coins size={14} aria-hidden="true" /> 포인트
+                </NavLink>
+                <span className="nav-group-divider" aria-hidden="true" />
                 <NavLink to="/achievements">
                   <Trophy size={14} aria-hidden="true" /> 업적
                 </NavLink>
-                <span className="nav-group-divider" aria-hidden="true" />
                 <NavLink to="/members">
                   <Users size={14} aria-hidden="true" /> 멤버
                 </NavLink>
@@ -85,11 +88,8 @@ export function Layout() {
                 <span className="nav-divider" aria-hidden="true" />
               </>
             )}
-            <NavLink to="/event/bingo">
-              <Grid3X3 size={14} aria-hidden="true" /> 이벤트 빙고
-            </NavLink>
             {user ? (
-              <NavLink className="nav-account" to="/me">
+              <NavLink className="nav-account" to="/me" end>
                 <UserRound size={15} aria-hidden="true" /> 내 정보
               </NavLink>
             ) : (
