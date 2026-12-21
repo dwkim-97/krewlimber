@@ -16,6 +16,8 @@ export function Me() {
   const {user, refresh} = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [logoutError, setLogoutError] = useState('');
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -45,9 +47,9 @@ export function Me() {
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    if (data.get('newPassword') !== data.get('confirm')) return setError('새 비밀번호가 일치하지 않습니다.');
+    setPasswordError('');
+    if (data.get('newPassword') !== data.get('confirm')) return setPasswordError('새 비밀번호가 일치하지 않습니다.');
     setBusy(true);
-    setError('');
     setMessage('');
     try {
       await api('/me/password', {
@@ -57,20 +59,20 @@ export function Me() {
       await refresh();
       navigate('/login', {state: {notice: '비밀번호가 변경되었습니다. 새 비밀번호로 로그인해주세요.'}});
     } catch (error) {
-      setError(error instanceof Error ? error.message : '변경하지 못했습니다.');
+      setPasswordError(error instanceof Error ? error.message : '변경하지 못했습니다.');
     } finally {
       setBusy(false);
     }
   }
   async function logout() {
     setBusy(true);
-    setError('');
+    setLogoutError('');
     try {
       await api('/auth/logout', {method: 'POST'});
       await refresh();
       navigate('/');
     } catch (error) {
-      setError(error instanceof Error ? error.message : '로그아웃하지 못했습니다.');
+      setLogoutError(error instanceof Error ? error.message : '로그아웃하지 못했습니다.');
     } finally {
       setBusy(false);
     }
@@ -86,46 +88,62 @@ export function Me() {
           </div>
         )}
       </PageHeading>
-      {approved && <ClimbingSummary key={user.id} />}
-      <div className="profile-layout">
-        <aside className="profile-summary">
-          <Avatar name={user.nickname} index={0} />
-          <h2>{user.nickname}</h2>
-          <p className="username">@{user.username}</p>
-          {user.instagramUrl && (
-            <a
-              href={user.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-button"
-              aria-label="내 인스타그램 프로필 열기"
-            >
-              <Camera size={15} aria-hidden="true" /> 인스타그램
-            </a>
-          )}
-          <span className={`status-tag status-${user.status}`}>
-            {approved ? <ShieldCheck size={14} /> : <Clock3 size={14} />}
-            {STATUS_LABELS[user.status]}
-          </span>
-          <span className="admin-label">{ROLE_LABELS[user.role]}</span>
-          <div className="summary-grade">
-            <span>주요 난이도</span>
-            <strong>{user.grade}</strong>
-          </div>
-          <button className="text-button logout-button" disabled={busy} onClick={logout}>
-            <LogOut size={15} />
-            로그아웃
-          </button>
-        </aside>
+      <div className="tabs profile-tabs" role="group" aria-label="내 정보 메뉴">
+        <button
+          className={tab === 'profile' ? 'active' : ''}
+          aria-pressed={tab === 'profile'}
+          onClick={() => setParams({tab: 'profile'})}
+        >
+          <UserRound size={15} aria-hidden="true" /> 프로필
+        </button>
+        <button
+          className={tab === 'achievements' ? 'active' : ''}
+          aria-pressed={tab === 'achievements'}
+          onClick={() => setParams({tab: 'achievements'})}
+        >
+          <Award size={15} aria-hidden="true" /> 업적
+        </button>
+      </div>
+      {approved && tab === 'profile' && (
+        <details className="profile-record-summary">
+          <summary>내 등반 요약</summary>
+          <ClimbingSummary key={user.id} />
+        </details>
+      )}
+      <div className={tab === 'profile' ? 'profile-layout' : ''}>
+        {tab === 'profile' && (
+          <aside className="profile-summary">
+            <Avatar name={user.nickname} index={0} />
+            <h2>{user.nickname}</h2>
+            <p className="username">@{user.username}</p>
+            {user.instagramUrl && (
+              <a
+                href={user.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-button"
+                aria-label="내 인스타그램 프로필 열기"
+              >
+                <Camera size={15} aria-hidden="true" /> 인스타그램
+              </a>
+            )}
+            <span className={`status-tag status-${user.status}`}>
+              {approved ? <ShieldCheck size={14} /> : <Clock3 size={14} />}
+              {STATUS_LABELS[user.status]}
+            </span>
+            <span className="admin-label">{ROLE_LABELS[user.role]}</span>
+            <div className="summary-grade">
+              <span>주요 난이도</span>
+              <strong>{user.grade}</strong>
+            </div>
+            <button className="text-button logout-button" disabled={busy} onClick={logout}>
+              <LogOut size={15} />
+              로그아웃
+            </button>
+            {logoutError && <ErrorNotice message={logoutError} retry={null} />}
+          </aside>
+        )}
         <div className="profile-content">
-          <div className="tabs" aria-label="내 정보 메뉴">
-            <button className={tab === 'profile' ? 'active' : ''} onClick={() => setParams({tab: 'profile'})}>
-              <UserRound size={15} aria-hidden="true" /> 프로필
-            </button>
-            <button className={tab === 'achievements' ? 'active' : ''} onClick={() => setParams({tab: 'achievements'})}>
-              <Award size={15} aria-hidden="true" /> 업적
-            </button>
-          </div>
           {!approved && (
             <div className={`notice ${user.status === 'pending' ? 'notice-lime' : ''}`}>
               <Clock3 size={21} />
@@ -141,13 +159,6 @@ export function Me() {
               </div>
             </div>
           )}
-          {message && (
-            <div className="notice success" role="status">
-              <Check size={18} />
-              {message}
-            </div>
-          )}
-          {error && <ErrorNotice message={error} retry={null} />}
           {tab === 'achievements' ? (
             <Achievements key={user.id} />
           ) : (
@@ -232,6 +243,13 @@ export function Me() {
                     />
                   </label>
                   <div className="form-footer">
+                    {error && <ErrorNotice message={error} retry={null} />}
+                    {message && (
+                      <div className="notice success" role="status">
+                        <Check size={18} />
+                        {message}
+                      </div>
+                    )}
                     <button className="button button-dark button-small" disabled={busy}>
                       프로필 저장
                       <Check size={16} />
@@ -283,6 +301,7 @@ export function Me() {
                     </label>
                   </div>
                   <div className="form-footer">
+                    {passwordError && <ErrorNotice message={passwordError} retry={null} />}
                     <span>변경 후 모든 기기에서 다시 로그인해야 해요.</span>
                     <button className="button button-outline button-small" disabled={busy}>
                       비밀번호 변경

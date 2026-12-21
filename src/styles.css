@@ -425,9 +425,10 @@ svg {
   border: 1px solid #d9ddce;
   border-radius: 4px;
   background: transparent;
-  font-size: 12px;
+  font-size: 13px;
+  min-height: 44px;
   padding: 11px 18px;
-  color: #777e69;
+  color: var(--muted);
   font-weight: 500;
 }
 .tabs button.active {
@@ -504,7 +505,8 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #a3a793;
+  color: var(--muted);
+  opacity: 1;
   font-weight: 400;
 }
 textarea {
@@ -512,8 +514,8 @@ textarea {
 }
 label small {
   display: block;
-  font-size: 9px;
-  color: #949a84;
+  font-size: 12px;
+  color: var(--muted);
   line-height: 1.7;
   font-weight: 400;
   margin-top: 7px;
@@ -670,16 +672,16 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   border-radius: 4px;
   white-space: nowrap;
   background: #f1ecd6;
-  color: #94813e;
+  color: #70591f;
 }
 .status-approved {
   background: #e1edc9;
-  color: #69813e;
+  color: #3c5c25;
 }
 .status-rejected,
 .status-suspended {
   background: #f0dfd2;
-  color: #9c654a;
+  color: #82442c;
 }
 .profile-summary > .status-tag {
   margin-top: 20px;
@@ -1369,7 +1371,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     margin-bottom: 24px;
   }
   .tabs button {
-    font-size: 10px;
+    font-size: 13px;
     padding: 9px 12px;
   }
   .auth-shell {
@@ -1410,7 +1412,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   input,
   select,
   textarea {
-    font-size: 14px;
+    font-size: 16px;
     padding: 11px 12px;
   }
   .auth-form-wrap .button-full {
@@ -1549,15 +1551,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     font-size: 12px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 
 .brand-link {
   display: block;
@@ -1659,7 +1652,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   border: 1px solid #d8bf7e;
   border-radius: 7px;
   overflow: hidden;
-  border-left: 4px solid var(--accent);
   box-shadow:
     0 4px 14px #ad8b3420,
     inset 0 1px #fff;
@@ -1726,7 +1718,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
 }
 .title-holders small {
   font-size: 9px;
-  color: #929a83;
+  color: var(--muted);
   line-height: 1.7;
   word-break: keep-all;
 }
@@ -1919,7 +1911,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
 .achievement-row.selected {
   background: #eef5da;
   border-color: #c1d48b;
-  box-shadow: inset 3px 0 #9fbe4d;
 }
 .achievement-mark {
   width: 34px;
@@ -1959,15 +1950,15 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
 .achievement-row-copy > small {
   font-size: 10px;
   line-height: 1.7;
-  color: #8b9579;
+  color: var(--muted);
   word-break: keep-all;
 }
 .achievement-row.locked .achievement-row-copy > strong {
-  color: #949c86;
+  color: var(--muted);
 }
 .achievement-row-count {
   font-size: 9px;
-  color: #97a47b;
+  color: #4c6334;
   white-space: nowrap;
 }
 .achievement-progress {
@@ -2144,9 +2135,6 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   line-height: 1.8;
   margin-top: 6px;
 }
-.profile-content > .tabs {
-  margin-bottom: 23px;
-}
 .profile-summary .admin-label {
   font-family: inherit;
   font-size: 10px;
@@ -2303,7 +2291,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     max-width: none;
   }
   .achievement-toolbar .tabs button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 9px 15px;
   }
   .achievement-layout {
@@ -2323,13 +2311,13 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     height: 33px;
   }
   .achievement-row-copy > strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .achievement-row-copy > small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .achievement-row-count {
-    font-size: 8px;
+    font-size: 12px;
   }
   .achievement-progress {
     max-width: 150px;
@@ -2343,7 +2331,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
     font-size: 17px;
   }
   .achievement-detail > p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .detail-progress > strong {
     font-size: 21px;
@@ -2386,7 +2374,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
   width: auto;
 }
 .title-holders small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .title-holders strong {
   font-size: 14px;
@@ -2396,7 +2384,7 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
 }
 @media (max-width: 580px) {
   .title-holders small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .title-holders strong {
     font-size: 12px;
@@ -2452,6 +2440,10 @@ form input:invalid:not(:placeholder-shown):not(:focus) {
 .info-button:hover,
 .info-close:hover {
   background: #929c7626;
+}
+.info-close {
+  width: 44px;
+  height: 44px;
 }
 .info-button:focus-visible,
 .info-close:focus-visible {

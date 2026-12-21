@@ -1,5 +1,5 @@
 import {ROLE_LABELS} from '@/consts/roles';
-import {Check, KeyRound, ShieldCheck} from 'lucide-react';
+import {Check, KeyRound, Search, ShieldCheck} from 'lucide-react';
 import {useSearchParams} from 'react-router-dom';
 import {useState, type FormEvent} from 'react';
 import {AdminOrders, AdminPoints} from '@/components/AdminMarket';
@@ -17,6 +17,7 @@ function AdminMembers() {
   const members = useResource<{users: User[]}>('/admin/users');
   const {user, refresh} = useSession();
   const [filter, setFilter] = useState<MemberStatus | 'all'>('all');
+  const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -54,10 +55,15 @@ function AdminMembers() {
       setBusy(false);
     }
   }
-  const users = members.data?.users.filter(member => filter === 'all' || member.status === filter) ?? [];
+  const users =
+    members.data?.users.filter(
+      member =>
+        (filter === 'all' || member.status === filter) &&
+        `${member.nickname} ${member.fullName} ${member.username}`.toLowerCase().includes(query.trim().toLowerCase())
+    ) ?? [];
   return (
     <>
-      {error && <ErrorNotice message={error} retry={null} />}{' '}
+      {error && <ErrorNotice message={error} retry={null} />}
       {message && (
         <div className="notice success" role="status">
           <Check size={17} />
@@ -77,7 +83,16 @@ function AdminMembers() {
           </button>
         </div>
       )}
-      <div className="member-filters">
+      <div className="member-filters admin-member-filters">
+        <label className="search-field">
+          <Search size={17} aria-hidden="true" />
+          <input
+            aria-label="관리할 회원 검색"
+            placeholder="이름·닉네임·아이디 검색"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+          />
+        </label>
         <label>
           가입 상태
           <select value={filter} onChange={event => setFilter(event.target.value as MemberStatus | 'all')}>
@@ -151,7 +166,7 @@ function AdminMembers() {
           ))}
         </div>
       ) : (
-        <EmptyState title="해당하는 회원이 없어요" description="다른 가입 상태를 선택해보세요." />
+        <EmptyState title="해당하는 회원이 없어요" description="검색어나 가입 상태를 바꿔보세요." />
       )}
     </>
   );
@@ -197,20 +212,40 @@ export function Admin() {
           {user ? ROLE_LABELS[user.role] : '운영진'}
         </span>
       </PageHeading>
-      <div className="tabs admin-tabs" aria-label="관리 메뉴">
-        <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>
+      <div className="tabs admin-tabs" role="group" aria-label="관리 메뉴">
+        <button
+          className={tab === 'overview' ? 'active' : ''}
+          aria-pressed={tab === 'overview'}
+          onClick={() => setTab('overview')}
+        >
           관리 홈
         </button>
-        <button className={tab === 'members' ? 'active' : ''} onClick={() => setTab('members')}>
+        <button
+          className={tab === 'members' ? 'active' : ''}
+          aria-pressed={tab === 'members'}
+          onClick={() => setTab('members')}
+        >
           회원 관리
         </button>
-        <button className={tab === 'activity' ? 'active' : ''} onClick={() => setTab('activity')}>
+        <button
+          className={tab === 'activity' ? 'active' : ''}
+          aria-pressed={tab === 'activity'}
+          onClick={() => setTab('activity')}
+        >
           활동 집계
         </button>
-        <button className={tab === 'achievements' ? 'active' : ''} onClick={() => setTab('achievements')}>
+        <button
+          className={tab === 'achievements' ? 'active' : ''}
+          aria-pressed={tab === 'achievements'}
+          onClick={() => setTab('achievements')}
+        >
           업적 관리
         </button>
-        <button className={tab === 'points' ? 'active' : ''} onClick={() => setTab('points')}>
+        <button
+          className={tab === 'points' ? 'active' : ''}
+          aria-pressed={tab === 'points'}
+          onClick={() => setTab('points')}
+        >
           포인트 관리
         </button>
       </div>

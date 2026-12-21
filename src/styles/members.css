@@ -3,7 +3,7 @@
 }
 .members-help {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   margin: 0 0 26px;
 }
@@ -177,9 +177,9 @@
   max-width: 100%;
 }
 .member-card-achievements .info-button {
-  width: 20px;
-  height: 20px;
-  min-height: 20px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
 }
 .member-card-featured {
   display: flex;
@@ -198,65 +198,86 @@
 }
 @media (max-width: 600px) {
   .member-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line);
   }
   .member-card {
-    padding: 12px;
+    padding: 20px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
-  .member-card-header {
-    gap: 7px;
-    flex-wrap: wrap;
+  .member-card:hover {
+    box-shadow: none;
   }
-  .member-card-header .avatar {
-    width: 28px;
-    height: 28px;
-    font-size: 12px;
-  }
-  .member-card-name h3 {
-    font-size: 12px;
-  }
-  .member-card-name > span {
-    font-size: 11px;
-  }
-  .member-role {
-    font-size: 9px;
-    margin-left: 35px;
-  }
-  .member-card-stats {
-    gap: 4px;
-  }
-  .member-card-stats dt {
-    font-size: 9px;
-  }
-  .member-card-stats dt svg {
-    display: none;
-  }
-  .member-card-stats dd {
-    font-size: 11px;
-  }
-  .members-help {
-    font-size: 11px;
-  }
-}
-@media (max-width: 340px) {
-  .member-grid {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 600px) {
   .member-card-header {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    column-gap: 8px;
-    row-gap: 5px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .member-card-header .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+  .member-card-name h3 {
+    font-size: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .member-card-name > span {
-    white-space: nowrap;
+    font-size: 13px;
   }
   .member-role {
-    grid-column: 2;
+    font-size: 11px;
     margin-left: 0;
-    justify-self: start;
+  }
+  .member-card-context {
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .member-instagram {
+    width: 44px;
+    height: 44px;
+  }
+  .member-card-stats,
+  .member-card-stats > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    padding: 0;
+  }
+  .member-card-stats dt {
+    font-size: 12px;
+  }
+  .member-card-stats dd {
+    font-size: 14px;
+    margin: 0;
+  }
+  .member-card-achievements {
+    gap: 8px;
+    border: 0;
+    padding-top: 0;
+    margin-top: 14px;
+  }
+  .member-card-achievements .title-badge {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 3px 9px;
+  }
+  .member-card-featured {
+    font-size: 13px;
+    min-height: 28px;
+    gap: 6px;
+  }
+  .member-card-featured > span {
+    white-space: normal;
+  }
+  .member-group-heading p {
+    font-size: 12px;
   }
 }

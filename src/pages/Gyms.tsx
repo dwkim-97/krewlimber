@@ -67,8 +67,12 @@ export function Gyms() {
         <ErrorNotice message={resource.error} retry={resource.reload} />
       ) : (
         <>
-          <div className="gym-brand-filters" aria-label="암장 브랜드 필터">
-            <button className={brandFilter === 'all' ? 'active' : ''} onClick={() => setBrandFilter('all')}>
+          <div className="gym-brand-filters" role="group" aria-label="암장 브랜드 필터">
+            <button
+              className={brandFilter === 'all' ? 'active' : ''}
+              aria-pressed={brandFilter === 'all'}
+              onClick={() => setBrandFilter('all')}
+            >
               전체 <span>{gyms.length}</span>
             </button>
             {[...new Set(gyms.map(g => gymIdentity(g).brandName))]
@@ -76,6 +80,7 @@ export function Gyms() {
               .map(b => (
                 <button
                   className={brandFilter === b.id ? 'active' : ''}
+                  aria-pressed={brandFilter === b.id}
                   key={b.id}
                   onClick={() => setBrandFilter(b.id)}
                 >

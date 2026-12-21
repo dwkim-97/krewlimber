@@ -1,4 +1,4 @@
-import {Award, Coins, MapPin, Megaphone, Users, Zap, ChartNoAxesCombined} from 'lucide-react';
+import {ArrowUpRight, Award, Coins, MapPin, Megaphone, Trophy, Users, Zap, ChartNoAxesCombined} from 'lucide-react';
 import {Link} from 'react-router-dom';
 const tools = [
   {to: '/admin?tab=members', name: '회원 관리', description: '가입 승인 · 권한 · 활동 상태 · 계정 복구', icon: Users},
@@ -13,6 +13,7 @@ const tools = [
     icon: ChartNoAxesCombined,
   },
   {to: '/admin?tab=points', name: '포인트 관리', description: '지급 · 차감 정정 · 전체 이력', icon: Coins},
+  {to: '/event/bingo/admin', name: '빙고 운영', description: '조 코드 · 빙고판 준비 · 시작과 종료', icon: Trophy},
 ];
 export function AdminOverview() {
   return (
@@ -26,7 +27,7 @@ export function AdminOverview() {
             <h2>{name}</h2>
             <p>{description}</p>
           </div>
-          <span aria-hidden="true">↗</span>
+          <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       ))}
     </nav>

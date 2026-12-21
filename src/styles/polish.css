@@ -1,4 +1,3 @@
-/* Shared reading rhythm and interaction states across the member experience. */
 :root {
   --muted: #687060;
   --line: #e1e4d9;
@@ -316,7 +315,6 @@ textarea {
   outline: none;
   border-color: #a9bd88;
   background: #f6f9ef;
-  box-shadow: inset 3px 0 #9ab36d;
 }
 .gym-name {
   font-size: 16px;
@@ -437,6 +435,46 @@ textarea {
 .member-filters {
   gap: 14px;
 }
+.admin-member-filters {
+  align-items: center;
+  justify-content: space-between;
+}
+.admin-member-filters .search-field {
+  flex: 1;
+  max-width: 400px;
+  margin: 0;
+}
+.admin-member-filters > label:not(.search-field) {
+  white-space: nowrap;
+  color: var(--muted);
+}
+.profile-record-summary {
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.profile-record-summary > summary {
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-record-summary .climbing-panel {
+  border: 0;
+  margin: 0;
+}
+.profile-content .form-footer {
+  flex-wrap: wrap;
+}
+.profile-content .form-footer > .notice {
+  width: 100%;
+  margin: 0;
+}
+.profile-summary > .notice {
+  grid-column: 1/-1;
+  margin: 12px 0 0;
+}
 .tabs button {
   transition:
     background 150ms,
@@ -541,13 +579,20 @@ details[open] > :not(summary) {
     top: 80px;
   }
   .nav.open {
+    align-items: stretch;
     gap: 6px;
     padding: 16px 28px;
     max-height: calc(100dvh - 80px);
     overflow-y: auto;
   }
   .nav > a:not(.button) {
-    padding: 9px 0;
+    min-height: 44px;
+    padding: 10px 0;
+    font-size: 14px;
+  }
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
   }
 }
 @media (max-width: 760px) {
@@ -574,6 +619,130 @@ details[open] > :not(summary) {
     margin-bottom: 18px;
   }
   .page-heading h1 {
+    font-size: 26px;
+  }
+  #main input:not([type='checkbox']):not([type='radio']):not([type='color']),
+  #main select,
+  #main textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  #main select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .button-small,
+  .text-button,
+  .icon-button,
+  .market-pagination button,
+  .notice-pagination button,
+  .market-search button,
+  .gym-brand-filters button,
+  .climbing-color-palette button,
+  .gym-name,
+  .gym-card-bottom a {
+    min-height: 44px;
+  }
+  .icon-button,
+  .market-search button {
+    min-width: 44px;
+  }
+  .auth-switch,
+  .auth-description,
+  .form-note,
+  .recovery-link,
+  .form-footer > span,
+  .market-muted,
+  .market-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .auth-switch a,
+  .recovery-link {
+    align-items: center;
+    min-height: 44px;
+  }
+  .auth-switch a {
+    display: inline-flex;
+  }
+  .auth-form-wrap label,
+  .admin-user-form label {
+    font-size: 13px;
+  }
+  .admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 18px;
+  }
+  .admin-tabs button {
+    padding: 10px 6px;
+  }
+  .admin-member-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-member-filters > label:not(.search-field) {
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .admin-user-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .admin-user-form label {
+    min-width: 0;
+  }
+  .admin-user-form .reason-field {
+    min-width: 0;
+    grid-column: 1/-1;
+  }
+  .admin-user-form > .icon-button {
+    justify-self: end;
+  }
+  .admin-user-info > div:not(.avatar) {
+    min-width: 0;
+  }
+  .admin-user-info h3 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .admin-user-info > div > span {
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .status-tag,
+  .profile-summary .admin-label,
+  .profile-summary .username {
+    font-size: 12px;
+  }
+  .profile-summary .username,
+  .profile-summary .admin-label,
+  .summary-grade > span {
+    color: var(--muted);
+  }
+  .profile-summary {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 18px;
+  }
+  .profile-summary > .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .profile-summary h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .summary-grade > span {
+    font: inherit;
+    font-size: 11px;
+  }
+  .summary-grade strong {
     font-size: 26px;
   }
   .dashboard-welcome {
@@ -647,15 +816,12 @@ details[open] > :not(summary) {
     gap: 4px;
   }
   .grade-counter button {
-    width: 34px;
-    min-width: 34px;
-    height: 42px;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
   }
   .grade-counter input {
     padding: 8px 2px !important;
-  }
-  .button-small {
-    min-height: 40px;
   }
   .place-search .button {
     width: 100%;
@@ -663,26 +829,54 @@ details[open] > :not(summary) {
   .gym-detail {
     margin-bottom: 20px;
   }
-  .profile-summary h2 {
-    font-size: 22px;
-  }
 }
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .grade-counters {
     grid-template-columns: 1fr;
   }
+}
+@media (max-width: 380px) {
   .dashboard-links {
     grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+  #main > .page-shell,
+  details[open] > :not(summary),
+  .gym-comment,
+  .registration-confirm,
+  .action-success,
+  .count-feedback {
+    animation: none;
+  }
+  .spin,
+  .button[aria-busy='true']::before {
+    animation-duration: 3s;
+  }
+  .button,
+  .grade-counter,
+  .grade-counter button,
+  .place-result,
+  .dashboard-links > a,
+  .gym-card,
+  .member-card,
+  .meetup-list-item,
+  .bingo-cell,
+  .bingo-number {
+    transition: none;
+  }
+  .button:hover:not(:disabled),
+  .button:active:not(:disabled),
+  .grade-counter button:active:not(:disabled),
+  .place-result:active:not(:disabled),
+  .dashboard-links > a:hover,
+  .meetup-list-item:hover,
+  .bingo-cell:active:not(:disabled),
+  .bingo-cell[aria-busy='true'] {
+    transform: none;
   }
 }
 .dashboard-welcome h1 {
@@ -821,7 +1015,7 @@ details[open] > :not(summary) {
     gap: 16px;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .climbing-embedded .grade-counters {
     grid-template-columns: 1fr;
   }
@@ -929,7 +1123,7 @@ details[open] > :not(summary) {
   color: var(--muted);
   margin: 0;
 }
-.admin-overview > a > span:last-child {
+.admin-overview > a > svg:last-child {
   margin-left: auto;
   color: var(--muted);
 }
