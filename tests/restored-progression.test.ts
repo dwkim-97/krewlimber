@@ -79,14 +79,20 @@ it.each(['sqlite', 'postgres'])(
       await db
         .prepare('INSERT INTO activityStats(userId,quarter,metric,value) VALUES(?,?,?,?)')
         .run(user.id, '2026-Q1', 'attended', 100);
-      await recordActivity(db, user.id, '2026-Q1', {
-        participation: 0,
-        hosted: 0,
-        attended: 100,
-        red: 0,
-        pink: 0,
-        purple: 0,
+      const host = await createAccount(db, {
+        username: 'meetup.host',
+        nickname: '번개 생성자',
+        password: 'testpass',
+        role: 'member',
+        status: 'approved',
       });
+      await recordActivity(
+        db,
+        user.id,
+        '2026-Q1',
+        {participation: 0, hosted: 0, attended: 100, red: 0, pink: 0, purple: 0},
+        host.id
+      );
       const q1 = await getTitleBoard(db, '2026-Q1');
       expect(q1.categories).toHaveLength(9);
       expect(q1.categories.find(c => c.id === 'purple')!.name).toBe('보라 클래스');
@@ -104,6 +110,10 @@ it.each(['sqlite', 'postgres'])(
       expect(collection.achievements.find(a => a.id === 'krew-attended-100')).toMatchObject({
         earned: true,
         progress: 100,
+      });
+      expect(collection.achievements.find(a => a.id === 'krew-hosted-50')).toMatchObject({
+        earned: false,
+        progress: 0,
       });
       expect(collection.achievements.find(a => a.id === 'market-earned-10000')).toMatchObject({
         earned: true,

@@ -15,14 +15,13 @@ it('reads persisted achievements from pre-existing member history', async () => 
       role: 'member',
       status: 'approved',
     });
-    await recordActivity(db, old.id, '2026-Q4', {
-      participation: 15,
-      hosted: 0,
-      attended: 0,
-      red: 20,
-      pink: 0,
-      purple: 0,
-    });
+    await recordActivity(
+      db,
+      old.id,
+      '2026-Q4',
+      {participation: 15, hosted: 0, attended: 0, red: 20, pink: 0, purple: 0},
+      old.id
+    );
     await createAccount(db, {
       username: 'manager',
       nickname: '관리자',

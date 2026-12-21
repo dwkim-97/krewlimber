@@ -156,6 +156,7 @@ export async function seedDemoUsers(db: Database) {
       }));
     accounts.set(fixture.username, user);
   }
+  const attendedHostId = accounts.get('test.host')!.id;
   for (const fixture of fixtures) {
     const user = accounts.get(fixture.username)!;
     await transaction(db, async () => {
@@ -169,8 +170,8 @@ export async function seedDemoUsers(db: Database) {
           '더클라임 · 테스트',
           user.id
         );
-      await seedDemoActivity(db, user.id, previous, fixture.previous);
-      await seedDemoActivity(db, user.id, quarter, fixture.current);
+      await seedDemoActivity(db, user.id, previous, fixture.previous, attendedHostId);
+      await seedDemoActivity(db, user.id, quarter, fixture.current, attendedHostId);
       if (
         fixture.featured &&
         (await getAchievements(db, user.id)).achievements.some(item => item.id === fixture.featured && item.earned)

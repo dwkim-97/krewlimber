@@ -2,7 +2,13 @@ import {randomUUID} from 'node:crypto';
 import type {Database} from './database';
 import type {ActivityCounts} from '../src/types';
 import {clearUnearnedFeaturedAchievement} from './progression';
-export async function seedDemoActivity(db: Database, userId: string, quarter: string, counts: ActivityCounts) {
+export async function seedDemoActivity(
+  db: Database,
+  userId: string,
+  quarter: string,
+  counts: ActivityCounts,
+  attendedHostId: string
+) {
   const [year, part] = quarter.split('-Q'),
     month = String((Number(part) - 1) * 3 + 1).padStart(2, '0');
   const gymId = 'gym-theclimb-gangnam';
@@ -38,10 +44,9 @@ export async function seedDemoActivity(db: Database, userId: string, quarter: st
     .prepare('DELETE FROM climbingVisits WHERE meetupId IN (SELECT id FROM meetups WHERE id LIKE ?)')
     .run(prefix + '%');
   await db.prepare('DELETE FROM meetups WHERE id LIKE ?').run(prefix + '%');
-  const other = await db.prepare('SELECT id FROM users WHERE id<>? ORDER BY id LIMIT 1').get(userId);
   for (let i = 0; i < Math.max(counts.hosted, counts.attended); i++) {
     const id = prefix + i;
-    const creatorId = i < counts.hosted ? userId : String(other?.id ?? userId);
+    const creatorId = i < counts.hosted ? userId : attendedHostId;
     await db
       .prepare(
         "INSERT INTO meetups(id,creatorId,title,description,category,gymId,scheduledOn,status,requestId,intentHash,createdAt) VALUES(?,?,?,'','bouldering',?,?,'finished',?,'',?)"
