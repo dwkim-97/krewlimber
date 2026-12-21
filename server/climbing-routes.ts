@@ -46,10 +46,7 @@ const visitSchema = z
         );
       }, '오늘 이전의 올바른 날짜를 입력해주세요.'),
     note: z.string().trim().max(500).default(''),
-    sends: z
-      .array(z.object({gradeId: text, count: z.number().int().min(1).max(999)}))
-      .min(1)
-      .max(50),
+    sends: z.array(z.object({gradeId: text, count: z.number().int().min(1).max(999)})).max(50),
   })
   .refine(x => new Set(x.sends.map(s => s.gradeId)).size === x.sends.length, '같은 난이도는 한 번만 입력해주세요.');
 export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAuthorization) {
@@ -76,7 +73,7 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
   async function visits(userId: string) {
     const rows = await db
       .prepare(
-        'SELECT v.*,g.name AS gymName FROM climbingVisits v JOIN gyms g ON g.id=v.gymId WHERE v.userId=? ORDER BY v.visitedOn DESC,v.createdAt DESC'
+        'SELECT v.*,g.name AS gymName,m.title AS meetupTitle,m.category FROM climbingVisits v JOIN gyms g ON g.id=v.gymId LEFT JOIN meetups m ON m.id=v.meetupId WHERE v.userId=? ORDER BY v.visitedOn DESC,v.createdAt DESC'
       )
       .all(userId);
     const sends = await db
@@ -292,15 +289,27 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
         await validate(input);
         if (method === 'patch') {
           const existing = await db
-            .prepare('SELECT id,meetupId FROM climbingVisits WHERE id=? AND userId=?')
+            .prepare('SELECT id,meetupId,gymId,visitedOn FROM climbingVisits WHERE id=? AND userId=?')
             .get(id, user.id);
-          if (existing?.meetupId) throw new ApiError(409, '번개에서 완등 기록을 수정해주세요.');
           if (!existing) throw new ApiError(404, '기록을 찾을 수 없습니다.');
+          if (existing.meetupId) {
+            if (input.gymId !== existing.gymId || input.visitedOn !== existing.visitedOn)
+              throw new ApiError(409, '번개 기록의 날짜와 암장은 변경할 수 없습니다.');
+            const attendance = await db
+              .prepare(
+                "SELECT p.attended FROM meetupParticipants p JOIN meetups m ON m.id=p.meetupId WHERE p.meetupId=? AND p.userId=? AND m.status='finished'"
+              )
+              .get(String(existing.meetupId), user.id);
+            if (Number(attendance?.attended) !== 1)
+              throw new ApiError(403, '참석이 확인된 번개 기록만 수정할 수 있습니다.');
+          } else if (input.sends.length === 0) throw new ApiError(400, '완등 수를 1개 이상 입력해주세요.');
+
           await db
             .prepare('UPDATE climbingVisits SET gymId=?,visitedOn=?,note=?,updatedAt=? WHERE id=? AND userId=?')
             .run(input.gymId, input.visitedOn, input.note, new Date().toISOString(), id, user.id);
           await db.prepare('DELETE FROM visitSends WHERE visitId=?').run(id);
         } else {
+          if (input.sends.length === 0) throw new ApiError(400, '완등 수를 1개 이상 입력해주세요.');
           const previous = await db
             .prepare('SELECT id FROM climbingVisits WHERE userId=? AND requestId=?')
             .get(user.id, input.requestId);

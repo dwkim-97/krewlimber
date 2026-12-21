@@ -28,7 +28,7 @@ export interface QueryPool {
   end(): Promise<void>;
 }
 const camelNames =
-  'meetupId creatorId creatorName scheduledOn participantCount joinedAt finishedAt intentHash completionHash maxValue eventId teamId instagramUrl brandName branchName sortOrder difficultyRank gradeName conditionId placeId gymId gradeId visitedOn visitId gymName fullName passwordHash createdAt updatedAt tokenHash userId expiresAt achievedAt createdBy actorId targetId achievementId authorId imageUrl productId productName requestId orderId'.split(
+  'meetupTitle meetupId creatorId creatorName scheduledOn participantCount joinedAt finishedAt intentHash completionHash maxValue eventId teamId instagramUrl brandName branchName sortOrder difficultyRank gradeName conditionId placeId gymId gradeId visitedOn visitId gymName fullName passwordHash createdAt updatedAt tokenHash userId expiresAt achievedAt createdBy actorId targetId achievementId authorId imageUrl productId productName requestId orderId'.split(
     ' '
   );
 const names = new Map(camelNames.map(name => [name.toLowerCase(), name]));

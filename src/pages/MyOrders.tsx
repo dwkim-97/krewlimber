@@ -1,8 +1,8 @@
-import {ArrowUpRight, Coins, ShoppingBag} from 'lucide-react';
+import {Coins, ShoppingBag} from 'lucide-react';
 import {useRef, useState} from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
+import {useSearchParams} from 'react-router-dom';
 import {PointHistory} from '@/components/PointHistory';
-import {EmptyState, ErrorNotice, Loading, PageHeading} from '@/components/ui';
+import {ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {api} from '@/apis/client';
 import type {MarketOrder, Page, Wallet} from '@/types/boards';
@@ -46,11 +46,7 @@ export function MyOrders() {
   }
   return (
     <div className="page-shell market-page">
-      <PageHeading title="내 교환 내역">
-        <Link className="text-link" to="/market">
-          포인트 마켓 <ArrowUpRight size={17} />
-        </Link>
-      </PageHeading>
+      <PageHeading title="내 포인트" />
       {error && <ErrorNotice message={error} retry={null} />}
       {message && (
         <div className="notice success" role="status">
@@ -74,65 +70,65 @@ export function MyOrders() {
           <PointHistory wallet={wallet.data} onPageChange={next => changePage('pointPage', next)} disabled={busy} />
         ) : null}
       </section>
-      <section className="market-orders">
-        <div className="panel-title">
-          <h2>교환 신청</h2>
-          <span className="market-muted">{orders.data?.total ?? 0}건</span>
-        </div>
-        <p className="market-policy">
-          처리 대기 중 취소하면 포인트와 재고가 전액 반환돼요. 완료 후에는 취소할 수 없어요.
-        </p>
-        {orders.loading ? (
-          <Loading />
-        ) : orders.error ? (
-          <ErrorNotice message={orders.error} retry={orders.reload} />
-        ) : orders.data?.items.length ? (
-          <>
-            <div className="market-order-list">
-              {orders.data.items.map(order => (
-                <article className="market-order" key={order.id}>
-                  <div className="order-icon">
-                    <ShoppingBag size={25} />
-                  </div>
-                  <div className="market-order-main">
-                    <span className="market-muted">{new Date(order.createdAt).toLocaleDateString('ko-KR')}</span>
-                    <h3>{order.productName}</h3>
-                    <p>
-                      {order.quantity}개 · {order.total.toLocaleString('ko-KR')} P
-                    </p>
-                  </div>
-                  <span className={`order-status order-status-${order.status}`}>{statusLabels[order.status]}</span>
-                  {order.status === 'pending' && (
-                    <button
-                      className="button button-outline button-small"
-                      disabled={busy}
-                      onClick={() => cancel(order)}
-                    >
-                      신청 취소
-                    </button>
-                  )}
-                </article>
-              ))}
-            </div>
-            <nav className="market-pagination" aria-label="교환 내역 페이지">
-              <button disabled={orders.data.page <= 1} onClick={() => changePage('page', orders.data!.page - 1)}>
-                이전
-              </button>
-              <span>
-                {orders.data.page} / {Math.max(1, Math.ceil(orders.data.total / orders.data.pageSize))}
-              </span>
-              <button
-                disabled={orders.data.page * orders.data.pageSize >= orders.data.total}
-                onClick={() => changePage('page', orders.data!.page + 1)}
-              >
-                다음
-              </button>
-            </nav>
-          </>
-        ) : (
-          <EmptyState title="아직 교환 내역이 없어요" description="포인트 마켓에서 크루를 위한 상품을 만나보세요." />
-        )}
-      </section>
+      {(Boolean(orders.data?.total) || orders.error) && (
+        <section className="market-orders">
+          <div className="panel-title">
+            <h2>이전 상품 교환 내역</h2>
+            <span className="market-muted">{orders.data?.total ?? 0}건</span>
+          </div>
+          <p className="market-policy">
+            처리 대기 중 취소하면 포인트와 재고가 전액 반환돼요. 완료 후에는 취소할 수 없어요.
+          </p>
+          {orders.loading ? (
+            <Loading />
+          ) : orders.error ? (
+            <ErrorNotice message={orders.error} retry={orders.reload} />
+          ) : orders.data?.items.length ? (
+            <>
+              <div className="market-order-list">
+                {orders.data.items.map(order => (
+                  <article className="market-order" key={order.id}>
+                    <div className="order-icon">
+                      <ShoppingBag size={25} />
+                    </div>
+                    <div className="market-order-main">
+                      <span className="market-muted">{new Date(order.createdAt).toLocaleDateString('ko-KR')}</span>
+                      <h3>{order.productName}</h3>
+                      <p>
+                        {order.quantity}개 · {order.total.toLocaleString('ko-KR')} P
+                      </p>
+                    </div>
+                    <span className={`order-status order-status-${order.status}`}>{statusLabels[order.status]}</span>
+                    {order.status === 'pending' && (
+                      <button
+                        className="button button-outline button-small"
+                        disabled={busy}
+                        onClick={() => cancel(order)}
+                      >
+                        신청 취소
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+              <nav className="market-pagination" aria-label="교환 내역 페이지">
+                <button disabled={orders.data.page <= 1} onClick={() => changePage('page', orders.data!.page - 1)}>
+                  이전
+                </button>
+                <span>
+                  {orders.data.page} / {Math.max(1, Math.ceil(orders.data.total / orders.data.pageSize))}
+                </span>
+                <button
+                  disabled={orders.data.page * orders.data.pageSize >= orders.data.total}
+                  onClick={() => changePage('page', orders.data!.page + 1)}
+                >
+                  다음
+                </button>
+              </nav>
+            </>
+          ) : null}
+        </section>
+      )}
     </div>
   );
 }

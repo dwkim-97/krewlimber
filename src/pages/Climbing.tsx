@@ -1,19 +1,12 @@
 import {useState, type FormEvent} from 'react';
-import {Link, Navigate, useSearchParams} from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
 import {api} from '@/apis/client';
 import {useResource} from '@/hooks/useResource';
 import {ErrorNotice, Loading, PageHeading} from '@/components/ui';
-import {ClimbingSummary} from '@/components/ClimbingSummary';
 import {climbingToday as today} from '@/utils/climbing-date';
 import type {Gym, Visit} from '@/types/climbing';
 import '@/styles/climbing.css';
-export function ClimbingRedirect() {
-  const [params] = useSearchParams();
-  const next = new URLSearchParams({tab: 'climbing'});
-  if (params.get('gym')) next.set('gym', params.get('gym')!);
-  return <Navigate replace to={`/me?${next}`} />;
-}
-export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolean; onRecordsChange?: () => void} = {}) {
+export function Climbing() {
   const catalog = useResource<{gyms: Gym[]}>('/gyms'),
     records = useResource<{visits: Visit[]}>('/me/climbing');
   const [params] = useSearchParams();
@@ -29,7 +22,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
   const [addingGrade, setAddingGrade] = useState(false);
   const [gradeName, setGradeName] = useState('');
   const [gradeColor, setGradeColor] = useState('#888888');
-  const [revision, setRevision] = useState(0);
+  const linked = Boolean(records.data?.visits.find(visit => visit.id === edit)?.meetupId);
   const gyms = catalog.data?.gyms ?? [],
     gym = gyms.find(g => g.id === gymId),
     total = Object.values(counts).reduce((n, c) => n + c, 0);
@@ -61,8 +54,6 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
       });
       reset();
       records.reload();
-      setRevision(n => n + 1);
-      onRecordsChange?.();
       setMessage('클라이밍 기록을 저장했어요.');
     } catch (e) {
       setError((e as Error).message);
@@ -104,8 +95,6 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
       await api(`/me/climbing/${id}`, {method: 'DELETE'});
       if (edit === id) reset();
       records.reload();
-      setRevision(n => n + 1);
-      onRecordsChange?.();
       setMessage('기록을 삭제했어요.');
     } catch (e) {
       setError((e as Error).message);
@@ -114,23 +103,12 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
     }
   }
   return (
-    <div className={embedded ? 'climbing-page climbing-embedded' : 'page-shell climbing-page'}>
-      {embedded ? (
-        <div className="climbing-actions climbing-tab-heading">
-          <h2>등반 기록</h2>
-          <Link className="text-link" to="/gyms">
-            암장 찾기 ↗
-          </Link>
-        </div>
-      ) : (
-        <PageHeading title="등반 기록">
-          <Link className="text-link" to="/gyms">
-            암장 찾기 ↗
-          </Link>
-        </PageHeading>
-      )}
-      <p className="climbing-lead">오늘 푼 문제, 색상별 개수만 톡톡. 방문과 완등을 한 번에 기록해요.</p>
-      {!embedded && <ClimbingSummary key={revision} />}
+    <div className="page-shell climbing-page">
+      <PageHeading title="개인 등반 기록">
+        <Link className="text-link" to="/me">
+          내 정보 ↗
+        </Link>
+      </PageHeading>
       <section className="climbing-panel" id="climbing-form">
         <h2>{edit ? '방문 기록 수정' : '오늘의 기록 남기기'}</h2>
         {catalog.loading ? (
@@ -145,6 +123,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                   방문 날짜
                   <input
                     type="date"
+                    disabled={linked}
                     required
                     max={today()}
                     value={visitedOn}
@@ -154,6 +133,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                 <label>
                   방문 암장
                   <select
+                    disabled={linked}
                     required
                     value={gymId}
                     onChange={e => {
@@ -171,6 +151,11 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                   </select>
                 </label>
               </div>
+              {linked && (
+                <p className="climbing-help">
+                  번개 참석 기록입니다. 날짜와 암장은 유지하고 완등 정보와 메모를 수정할 수 있어요.
+                </p>
+              )}
               <p>
                 <Link className="text-link" to="/gyms">
                   찾는 암장이 없나요? 암장 추가 ↗
@@ -276,7 +261,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                 <strong key={total} className="count-feedback" aria-live="polite">
                   총 {total}개 완등
                 </strong>
-                <button className="button button-dark" aria-busy={busy} disabled={!gym || total === 0}>
+                <button className="button button-dark" aria-busy={busy} disabled={!gym || (!linked && total === 0)}>
                   {busy ? '저장 중…' : edit ? '수정 저장' : '기록 저장'}
                 </button>
                 {edit && (
@@ -300,7 +285,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
         )}
       </section>
       <section>
-        <h2>방문 기록</h2>
+        <h2>전체 완등 내역</h2>
         {records.loading ? (
           <Loading />
         ) : records.error ? (
@@ -315,7 +300,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
               <article className="climbing-panel" key={v.id}>
                 <div className="climbing-actions">
                   <div>
-                    <time dateTime={v.visitedOn}>{v.visitedOn}</time>
+                    <time dateTime={v.visitedOn}>등반일 · {v.visitedOn}</time>
                     <h3>{v.gymName}</h3>
                   </div>
                   <strong>{v.sends.reduce((n, s) => n + s.count, 0)}개 완등</strong>
@@ -328,21 +313,26 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                     </span>
                   ))}
                 </p>
+                <p className="climbing-record-source">
+                  {v.meetupId ? (
+                    <Link to={`/meetups/${v.meetupId}`}>
+                      번개 · {v.meetupTitle} · {v.category === 'lead' ? '리드' : '볼더링'}
+                    </Link>
+                  ) : (
+                    '개인 등반'
+                  )}
+                </p>
                 {v.note && <p className="visit-note">{v.note}</p>}
-                {v.meetupId ? (
-                  <Link className="text-link" to={`/meetups/${v.meetupId}`}>
-                    번개에서 완등 기록 수정 ↗
-                  </Link>
-                ) : (
-                  <div className="climbing-actions">
-                    <button className="button button-outline button-small" disabled={busy} onClick={() => startEdit(v)}>
-                      수정
-                    </button>
+                <div className="climbing-actions">
+                  <button className="button button-outline button-small" disabled={busy} onClick={() => startEdit(v)}>
+                    수정하기
+                  </button>
+                  {!v.meetupId && (
                     <button className="text-button" disabled={busy} onClick={() => remove(v.id)}>
                       삭제
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </article>
             ))}
           </div>

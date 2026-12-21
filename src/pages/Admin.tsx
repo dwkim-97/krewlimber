@@ -2,13 +2,15 @@ import {ROLE_LABELS} from '@/consts/roles';
 import {Check, KeyRound, ShieldCheck} from 'lucide-react';
 import {useSearchParams} from 'react-router-dom';
 import {useState, type FormEvent} from 'react';
-import {AdminMarket} from '@/components/AdminMarket';
+import {AdminOrders, AdminPoints} from '@/components/AdminMarket';
+import {AdminOverview} from '@/components/AdminOverview';
 import {AdminProgression} from '@/components/AdminProgression';
 import {Avatar, EmptyState, ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {useSession} from '@/hooks/useSession';
 import {api} from '@/apis/client';
 import type {MemberStatus, User} from '@/types';
+import type {MarketOrder, Page, PointRefresh} from '@/types/boards';
 import {STATUS_LABELS} from '@/consts';
 
 function AdminMembers() {
@@ -155,12 +157,37 @@ function AdminMembers() {
   );
 }
 
+function PointManagement() {
+  const [refresh, setRefresh] = useState<PointRefresh | null>(null);
+  function orderChanged(userId: string) {
+    setRefresh(previous => ({userId, version: (previous?.version ?? 0) + 1}));
+  }
+  const orders = useResource<Page<MarketOrder>>('/admin/market/orders?status=all&page=1');
+  return (
+    <>
+      <AdminPoints refresh={refresh} />
+      {orders.error ? (
+        <ErrorNotice message={orders.error} retry={orders.reload} />
+      ) : orders.data && orders.data.total > 0 ? (
+        <details className="form-panel admin-legacy-orders">
+          <summary>이전 상품 교환 관리 · {orders.data.total}건</summary>
+          <AdminOrders onOrderChanged={orderChanged} />
+        </details>
+      ) : null}
+    </>
+  );
+}
+
 export function Admin() {
   const {user} = useSession();
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
   const tab =
-    requested === 'activity' || requested === 'achievements' || requested === 'market' ? requested : 'members';
+    requested === 'market'
+      ? 'points'
+      : requested === 'members' || requested === 'activity' || requested === 'achievements' || requested === 'points'
+        ? requested
+        : 'overview';
   const setTab = (value: string) => setParams({tab: value});
   return (
     <div className="page-shell">
@@ -170,24 +197,29 @@ export function Admin() {
           {user ? ROLE_LABELS[user.role] : '운영진'}
         </span>
       </PageHeading>
-      <div className="tabs admin-tabs">
+      <div className="tabs admin-tabs" aria-label="관리 메뉴">
+        <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>
+          관리 홈
+        </button>
         <button className={tab === 'members' ? 'active' : ''} onClick={() => setTab('members')}>
           회원 관리
         </button>
         <button className={tab === 'activity' ? 'active' : ''} onClick={() => setTab('activity')}>
-          분기 기록
+          활동 집계
         </button>
         <button className={tab === 'achievements' ? 'active' : ''} onClick={() => setTab('achievements')}>
           업적 관리
         </button>
-        <button className={tab === 'market' ? 'active' : ''} onClick={() => setTab('market')}>
-          마켓 관리
+        <button className={tab === 'points' ? 'active' : ''} onClick={() => setTab('points')}>
+          포인트 관리
         </button>
       </div>
-      {tab === 'members' ? (
+      {tab === 'overview' ? (
+        <AdminOverview />
+      ) : tab === 'members' ? (
         <AdminMembers />
-      ) : tab === 'market' ? (
-        <AdminMarket />
+      ) : tab === 'points' ? (
+        <PointManagement />
       ) : (
         <AdminProgression key={tab} mode={tab} />
       )}

@@ -8,7 +8,7 @@ export function ClimbingSummary() {
     <section className="climbing-panel" aria-labelledby="climbing-summary-title">
       <div className="climbing-actions">
         <h2 id="climbing-summary-title">나의 클라이밍</h2>
-        <Link className="text-link" to="/me?tab=climbing">
+        <Link className="text-link" to="/climbing">
           기록 관리 ↗
         </Link>
       </div>

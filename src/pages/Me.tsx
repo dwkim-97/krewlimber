@@ -1,8 +1,7 @@
 import {ROLE_LABELS} from '@/consts/roles';
-import {Check, Clock3, KeyRound, LogOut, ShieldCheck, Mountain, UserRound, Award, Camera} from 'lucide-react';
+import {Check, Clock3, KeyRound, LogOut, ShieldCheck, UserRound, Award, Camera} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
-import {useNavigate, useSearchParams} from 'react-router-dom';
-import {Climbing} from '@/pages/Climbing';
+import {Navigate, useNavigate, useSearchParams} from 'react-router-dom';
 import {ClimbingSummary} from '@/components/ClimbingSummary';
 import '@/styles/climbing.css';
 import {Achievements} from '@/components/Achievements';
@@ -17,12 +16,15 @@ export function Me() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [climbingRevision, setClimbingRevision] = useState(0);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab =
-    params.get('tab') === 'climbing' ? 'climbing' : params.get('tab') === 'achievements' ? 'achievements' : 'profile';
+  const tab = params.get('tab') === 'achievements' ? 'achievements' : 'profile';
   if (!user) return null;
+  if (params.get('tab') === 'climbing' && user.status === 'approved') {
+    const next = new URLSearchParams();
+    if (params.get('gym')) next.set('gym', params.get('gym')!);
+    return <Navigate replace to={`/climbing${next.size ? '?' + next : ''}`} />;
+  }
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
@@ -78,12 +80,12 @@ export function Me() {
       <PageHeading title="내 정보">
         {approved && (
           <div className="climbing-actions">
-            <TextLink to="/market">포인트 마켓</TextLink>
-            <TextLink to="/me/orders">내 포인트·교환</TextLink>
+            <TextLink to="/climbing">개인 등반 기록</TextLink>
+            <TextLink to="/me/orders">내 포인트</TextLink>
           </div>
         )}
       </PageHeading>
-      {approved && <ClimbingSummary key={`${user.id}-${climbingRevision}`} />}
+      {approved && <ClimbingSummary key={user.id} />}
       <div className="profile-layout">
         <aside className="profile-summary">
           <Avatar name={user.nickname} index={0} />
@@ -119,11 +121,6 @@ export function Me() {
             <button className={tab === 'profile' ? 'active' : ''} onClick={() => setParams({tab: 'profile'})}>
               <UserRound size={15} aria-hidden="true" /> 프로필
             </button>
-            {approved && (
-              <button className={tab === 'climbing' ? 'active' : ''} onClick={() => setParams({tab: 'climbing'})}>
-                <Mountain size={15} aria-hidden="true" /> 등반 기록
-              </button>
-            )}
             <button className={tab === 'achievements' ? 'active' : ''} onClick={() => setParams({tab: 'achievements'})}>
               <Award size={15} aria-hidden="true" /> 업적
             </button>
@@ -150,11 +147,7 @@ export function Me() {
             </div>
           )}
           {error && <ErrorNotice message={error} retry={null} />}
-          {tab === 'climbing' ? (
-            approved ? (
-              <Climbing key={user.id} embedded onRecordsChange={() => setClimbingRevision(value => value + 1)} />
-            ) : null
-          ) : tab === 'achievements' ? (
+          {tab === 'achievements' ? (
             <Achievements key={user.id} />
           ) : (
             <>

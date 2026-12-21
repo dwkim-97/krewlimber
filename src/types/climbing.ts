@@ -18,6 +18,8 @@ export interface Gym {
 }
 export interface Visit {
   meetupId: string | null;
+  meetupTitle: string | null;
+  category: 'bouldering' | 'lead' | null;
   id: string;
   gymId: string;
   gymName: string;

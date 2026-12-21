@@ -247,7 +247,7 @@ function MeetupDetailPage({id}: {id: string}) {
           )}
         </>
       )}
-      <Link className="text-link" to="/me?tab=climbing">
+      <Link className="text-link" to="/climbing">
         내 등반 기록 ↗
       </Link>
     </div>

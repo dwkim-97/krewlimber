@@ -7,7 +7,7 @@ import {Bingo} from '@/pages/Bingo';
 import {BingoAdmin} from '@/pages/BingoAdmin';
 import {AchievementHub} from '@/pages/AchievementHub';
 import {Gyms} from '@/pages/Gyms';
-import {ClimbingRedirect} from '@/pages/Climbing';
+import {Climbing} from '@/pages/Climbing';
 import {Guide} from '@/pages/Guide';
 import {Home} from '@/pages/Home';
 import {Me} from '@/pages/Me';
@@ -50,7 +50,7 @@ createRoot(document.getElementById('root')!).render(
               path="climbing"
               element={
                 <Protected access="member">
-                  <ClimbingRedirect />
+                  <Climbing />
                 </Protected>
               }
             />
