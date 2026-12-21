@@ -39,7 +39,7 @@ export function Home() {
       </section>
       <GuideHighlights />
       <nav className="dashboard-links" aria-label="크루 바로가기">
-        <Link to="/me?tab=climbing">
+        <Link to="/climbing">
           <span className="dashboard-icon">
             <Mountain size={24} />
           </span>

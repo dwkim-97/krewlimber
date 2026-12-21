@@ -69,7 +69,7 @@ export async function meetupDetail(db: Database, id: string, userId: string): Pr
         'SELECT s.gradeId,s.count,d.id,d.gymId,d.name,d.color FROM visitSends s JOIN gymGrades d ON d.id=s.gradeId WHERE s.visitId=? ORDER BY d.sortOrder,d.id'
       )
       .all(String(own.id));
-    myVisit = {...own, sends} as unknown as Visit;
+    myVisit = {...own, sends, meetupTitle: String(row.title), category: row.category} as unknown as Visit;
   }
   return {
     ...row,

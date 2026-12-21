@@ -6,7 +6,7 @@ import {EmptyState, ErrorNotice, Loading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {api, ApiRequestError} from '@/apis/client';
 import type {User} from '@/types';
-import type {MarketOrder, OrderStatus, Page, Product, ProductCategory, Wallet} from '@/types/boards';
+import type {MarketOrder, OrderStatus, Page, PointRefresh, Product, ProductCategory, Wallet} from '@/types/boards';
 import '@/styles/market.css';
 
 const categories: {id: ProductCategory; label: string}[] = [
@@ -126,9 +126,11 @@ function AdminProducts() {
   );
 }
 
-function MemberPoints({userId}: {userId: string}) {
+function MemberPoints({userId, refreshVersion}: {userId: string; refreshVersion: number}) {
   const [page, setPage] = useState(1);
-  const wallet = useResource<Wallet>(`/admin/points?userId=${encodeURIComponent(userId)}&page=${page}`);
+  const wallet = useResource<Wallet>(
+    `/admin/points?userId=${encodeURIComponent(userId)}&page=${page}${refreshVersion ? `&revision=${refreshVersion}` : ''}`
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -158,6 +160,7 @@ function MemberPoints({userId}: {userId: string}) {
       });
       setPage(1);
       wallet.setData(updated);
+      wallet.reload();
       request.current = null;
       form.reset();
       setMessage('포인트를 반영했습니다.');
@@ -226,7 +229,7 @@ function MemberPoints({userId}: {userId: string}) {
   );
 }
 
-function AdminPoints() {
+export function AdminPoints({refresh}: {refresh: PointRefresh | null}) {
   const members = useResource<{users: User[]}>('/admin/users');
   const [selected, setSelected] = useState('');
   const approved = members.data?.users.filter(user => user.status === 'approved') ?? [];
@@ -252,7 +255,13 @@ function AdminPoints() {
               ))}
             </select>
           </label>
-          {selected && <MemberPoints key={selected} userId={selected} />}
+          {selected && (
+            <MemberPoints
+              key={selected}
+              userId={selected}
+              refreshVersion={refresh?.userId === selected ? refresh.version : 0}
+            />
+          )}
         </>
       ) : (
         <p className="market-muted">승인된 회원이 없어요.</p>
@@ -261,7 +270,7 @@ function AdminPoints() {
   );
 }
 
-function AdminOrders() {
+export function AdminOrders({onOrderChanged}: {onOrderChanged: (userId: string) => void}) {
   const [status, setStatus] = useState<OrderStatus | 'all'>('all');
   const [page, setPage] = useState(1);
   const orders = useResource<Page<MarketOrder>>(`/admin/market/orders?status=${status}&page=${page}`);
@@ -283,6 +292,7 @@ function AdminOrders() {
       setError(error instanceof Error ? error.message : '신청을 처리하지 못했습니다.');
       orders.reload();
     } finally {
+      onOrderChanged(order.userId);
       processing.current = false;
       setBusy(false);
     }
@@ -379,6 +389,10 @@ function AdminOrders() {
 }
 
 export function AdminMarket() {
+  const [refresh, setRefresh] = useState<PointRefresh | null>(null);
+  function orderChanged(userId: string) {
+    setRefresh(previous => ({userId, version: (previous?.version ?? 0) + 1}));
+  }
   const [tab, setTab] = useState<'products' | 'points' | 'orders'>('products');
   return (
     <div className="admin-market">
@@ -395,7 +409,13 @@ export function AdminMarket() {
           </button>
         ))}
       </div>
-      {tab === 'products' ? <AdminProducts /> : tab === 'points' ? <AdminPoints /> : <AdminOrders />}
+      {tab === 'products' ? (
+        <AdminProducts />
+      ) : tab === 'points' ? (
+        <AdminPoints refresh={refresh} />
+      ) : (
+        <AdminOrders onOrderChanged={orderChanged} />
+      )}
     </div>
   );
 }

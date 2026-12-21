@@ -201,6 +201,39 @@ it.each(['sqlite', 'postgres'])(
           .sort()
       ).toEqual([host.id, member.id].sort());
       expect(board.categories.find(c => c.id === 'participation')!.standings.every(s => s.value === 1)).toBe(true);
+      const linked = visits[0];
+      expect(linked).toMatchObject({meetupTitle: '함께 오르기', category: 'bouldering'});
+      const edit = {requestId: linked.requestId, gymId, visitedOn: '2026-01-01', note: '수정 메모', sends: []};
+      expect(
+        (
+          await request(app)
+            .patch(`/api/me/climbing/${linked.id}`)
+            .set('Cookie', member.cookie)
+            .set('Origin', origin)
+            .send({...edit, visitedOn: '2026-01-02'})
+        ).status
+      ).toBe(409);
+      expect(
+        (
+          await request(app)
+            .patch(`/api/me/climbing/${linked.id}`)
+            .set('Cookie', outsider.cookie)
+            .set('Origin', origin)
+            .send(edit)
+        ).status
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .patch(`/api/me/climbing/${linked.id}`)
+            .set('Cookie', member.cookie)
+            .set('Origin', origin)
+            .send(edit)
+        ).status
+      ).toBe(200);
+      expect(
+        (await request(app).get('/api/me/climbing-summary').set('Cookie', member.cookie)).body.inputs
+      ).toMatchObject({visits: 1, sends: 3});
       expect((await request(app).get('/api/me')).body.user).toBeNull();
     } finally {
       await db.close();

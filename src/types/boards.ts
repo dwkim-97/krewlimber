@@ -62,3 +62,8 @@ export interface MarketOrder {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface PointRefresh {
+  userId: string;
+  version: number;
+}

@@ -54,3 +54,61 @@ it('keeps date, counts and memo after a failed save so a member can retry', asyn
     sends: [{gradeId: 'gray', count: 10}],
   });
 });
+
+it('shows the date, gym and meetup source, and edits a confirmed meetup result without moving its visit', async () => {
+  let submitted: unknown = null;
+  const visit = {
+    id: 'visit',
+    meetupId: 'meetup',
+    meetupTitle: '퇴근 후 번개',
+    category: 'bouldering',
+    gymId: 'gym',
+    gymName: '테스트 암장',
+    visitedOn: '2026-01-01',
+    note: '',
+    requestId: 'request',
+    sends: [{gradeId: 'red', gymId: 'gym', name: '빨강', color: '#ff0000', count: 5}],
+  };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (path: string, init: RequestInit) => {
+      if (init.method === 'PATCH') {
+        submitted = JSON.parse(String(init.body));
+        return new Response(JSON.stringify({visit}));
+      }
+      if (path === '/api/gyms')
+        return new Response(
+          JSON.stringify({
+            gyms: [
+              {id: 'gym', name: '테스트 암장', grades: [{id: 'red', gymId: 'gym', name: '빨강', color: '#ff0000'}]},
+            ],
+          })
+        );
+      if (path === '/api/me/climbing') return new Response(JSON.stringify({visits: [visit]}));
+      return new Response(
+        JSON.stringify({inputs: {visits: 1, sends: 5, gyms: 1, earnedAchievements: [], byGrade: []}})
+      );
+    })
+  );
+  const scroll = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = vi.fn();
+  try {
+    render(
+      <MemoryRouter>
+        <Climbing />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('등반일 · 2026-01-01')).toBeTruthy();
+    expect(screen.getByRole('heading', {name: '테스트 암장'})).toBeTruthy();
+    expect(screen.getByRole('link', {name: '번개 · 퇴근 후 번개 · 볼더링'})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: '수정하기'}));
+    expect((screen.getByLabelText('방문 날짜') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText('방문 암장') as HTMLSelectElement).disabled).toBe(true);
+    fireEvent.change(screen.getByRole('spinbutton', {name: '빨강'}), {target: {value: '12'}});
+    fireEvent.click(screen.getByRole('button', {name: '수정 저장'}));
+    await screen.findByText('클라이밍 기록을 저장했어요.');
+    expect(submitted).toMatchObject({gymId: 'gym', visitedOn: '2026-01-01', sends: [{gradeId: 'red', count: 12}]});
+  } finally {
+    Element.prototype.scrollIntoView = scroll;
+  }
+});

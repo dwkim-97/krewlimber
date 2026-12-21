@@ -132,7 +132,7 @@ export function Gyms() {
                     </div>
                     <div className="gym-card-bottom">
                       <span>{g.grades.length}단계 · 낮음 → 높음</span>
-                      <Link to={`/me?tab=climbing&gym=${g.id}`}>
+                      <Link to={`/climbing?gym=${g.id}`}>
                         <Mountain size={12} />
                         기록
                       </Link>
@@ -162,7 +162,7 @@ function GymDetail({gym, reload}: {gym: Gym; reload: () => void}) {
           <Pencil size={13} />
           {editing ? '수정 닫기' : '수정'}
         </button>
-        <Link className="button button-dark button-small" to={`/me?tab=climbing&gym=${gym.id}`}>
+        <Link className="button button-dark button-small" to={`/climbing?gym=${gym.id}`}>
           이 암장 기록하기
         </Link>
         <a

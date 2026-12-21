@@ -6,7 +6,6 @@ import {
   Mountain,
   Megaphone,
   BookOpen,
-  ShoppingBag,
   Coins,
   Trophy,
   Users,
@@ -71,9 +70,6 @@ export function Layout() {
                   <BookOpen size={14} aria-hidden="true" /> 이용 안내
                 </NavLink>
                 <span className="nav-group-divider" aria-hidden="true" />
-                <NavLink to="/market">
-                  <ShoppingBag size={14} aria-hidden="true" /> 포인트 마켓
-                </NavLink>
                 <NavLink to="/me/orders">
                   <Coins size={14} aria-hidden="true" /> 포인트
                 </NavLink>
