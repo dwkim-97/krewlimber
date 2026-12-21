@@ -559,9 +559,6 @@ details[open] > :not(summary) {
   .menu-toggle {
     display: none;
   }
-  .brand {
-    width: 165px;
-  }
   .brand img {
     width: 215px;
     height: 122px;
