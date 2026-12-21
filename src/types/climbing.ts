@@ -1,3 +1,8 @@
+export interface GymGradeInput {
+  name: string;
+  color: string;
+  beforeGradeId: string | null;
+}
 export interface GymGrade {
   id: string;
   gymId: string;

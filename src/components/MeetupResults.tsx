@@ -1,7 +1,8 @@
 import {useRef, useState, type FormEvent} from 'react';
-import {api} from '@/apis/client';
 import {ErrorNotice} from '@/components/ui';
-import type {GymGrade} from '@/types/climbing';
+import {ClimbingColorPalette} from '@/components/ClimbingColorPalette';
+import {api} from '@/apis/client';
+import type {GymGrade, GymGradeInput} from '@/types/climbing';
 import type {MeetupDetail} from '@/types/meetups';
 export function MeetupResults({meetup, onSaved}: {meetup: MeetupDetail; onSaved: (meetup: MeetupDetail) => void}) {
   const [counts, setCounts] = useState<Record<string, number>>(() =>
@@ -15,7 +16,7 @@ export function MeetupResults({meetup, onSaved}: {meetup: MeetupDetail; onSaved:
     [name, setName] = useState(''),
     [color, setColor] = useState('#888888');
   const saving = useRef(false);
-  async function addGrade() {
+  async function addGrade(grade: GymGradeInput) {
     if (saving.current) return;
     saving.current = true;
     setBusy(true);
@@ -23,9 +24,13 @@ export function MeetupResults({meetup, onSaved}: {meetup: MeetupDetail; onSaved:
     try {
       const result = await api<{grade: GymGrade}>(`/gyms/${meetup.gymId}/grades`, {
         method: 'POST',
-        body: JSON.stringify({name, color}),
+        body: JSON.stringify(grade),
       });
-      setGrades(previous => [...previous, result.grade]);
+      setGrades(previous => {
+        const before = previous.findIndex(existing => existing.id === grade.beforeGradeId);
+        const index = before < 0 ? previous.length : before;
+        return [...previous.slice(0, index), result.grade, ...previous.slice(index)];
+      });
       setCustom(false);
       setName('');
     } catch (error) {
@@ -74,6 +79,7 @@ export function MeetupResults({meetup, onSaved}: {meetup: MeetupDetail; onSaved:
       )}
       <form onSubmit={save}>
         <fieldset disabled={busy}>
+          <ClimbingColorPalette grades={grades} disabled={busy} onSelect={addGrade} />
           <div className="grade-counters">
             {grades.map(g => (
               <div className="grade-counter" key={g.id}>
@@ -142,7 +148,7 @@ export function MeetupResults({meetup, onSaved}: {meetup: MeetupDetail; onSaved:
                 type="button"
                 className="button button-outline button-small"
                 disabled={!name.trim() || busy}
-                onClick={addGrade}
+                onClick={() => addGrade({name, color, beforeGradeId: null})}
               >
                 난이도 등록
               </button>

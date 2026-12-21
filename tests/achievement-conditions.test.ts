@@ -109,6 +109,42 @@ it.each(['sqlite', 'postgres'])(
       ).toBe(409);
       await member.delete(`/api/me/climbing/${visit.body.visit.id}`).set('Origin', origin);
       expect(await find()).toMatchObject({progress: 0, earned: false});
+      const existingIds = gym.grades.map((grade: {id: string}) => grade.id);
+      const white = await member.post(`/api/gyms/${gym.id}/grades`).set('Origin', origin).send({
+        name: '흰색',
+        color: '#f9f9f7',
+        beforeGradeId: gym.grades[0].id,
+      });
+      expect(white.status).toBe(201);
+      const catalog = (await member.get('/api/gyms')).body.gyms.find((item: {id: string}) => item.id === gym.id);
+      expect(catalog.grades.map((grade: {id: string}) => grade.id)).toEqual([white.body.grade.id, ...existingIds]);
+      expect(await find()).toMatchObject({progress: 0, condition: {difficultyRank: 4, gradeId: gym.grades[2].id}});
+      const easyVisit = await member
+        .post('/api/me/climbing')
+        .set('Origin', origin)
+        .send({
+          requestId: crypto.randomUUID(),
+          gymId: gym.id,
+          visitedOn: '2026-01-01',
+          sends: [{gradeId: white.body.grade.id, count: 100}],
+        });
+      expect(easyVisit.status).toBe(201);
+      expect(await find()).toMatchObject({progress: 0, earned: false});
+      const invalid = await member.post(`/api/gyms/${gym.id}/grades`).set('Origin', origin).send({
+        name: '노랑',
+        color: '#f4d83d',
+        beforeGradeId: other.grades[0].id,
+      });
+      expect(invalid.status).toBe(409);
+      expect(await db.prepare('SELECT id FROM gymGrades WHERE gymId=? AND name=?').get(gym.id, '노랑')).toBeUndefined();
+      const legacy = await member
+        .post(`/api/gyms/${gym.id}/grades`)
+        .set('Origin', origin)
+        .send({name: 'V10', color: '#222222'});
+      expect(legacy.status).toBe(201);
+      expect(
+        (await member.get('/api/gyms')).body.gyms.find((item: {id: string}) => item.id === gym.id).grades.at(-1).id
+      ).toBe(legacy.body.grade.id);
     } finally {
       await db.close();
     }

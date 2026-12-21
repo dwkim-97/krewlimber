@@ -247,7 +247,7 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
   app.post('/api/gyms/:id/grades', async (req, res) => {
     const actor = await auth.member(req),
       gymId = String(req.params.id),
-      input = gradeSchema.parse(req.body),
+      input = gradeSchema.extend({beforeGradeId: text.nullable().optional()}).parse(req.body),
       id = randomUUID();
     await transaction(db, async () => {
       await auth.member(req);
@@ -255,17 +255,25 @@ export function registerClimbingRoutes(app: Express, db: Database, auth: BoardAu
         throw new ApiError(404, '암장을 찾을 수 없습니다.');
       if (await db.prepare('SELECT id FROM gymGrades WHERE gymId=? AND lower(name)=lower(?)').get(gymId, input.name))
         throw new ApiError(409, '이미 등록된 난이도입니다.');
-      const count = await db.prepare('SELECT COUNT(*) AS total FROM gymGrades WHERE gymId=?').get(gymId);
-      if (Number(count?.total ?? 0) >= 40) throw new ApiError(400, '난이도는 암장당 40개까지 등록할 수 있어요.');
-      const order = await db
-        .prepare('SELECT COALESCE(MAX(sortOrder),-1) AS value FROM gymGrades WHERE gymId=?')
-        .get(gymId);
+      const existing = await db
+        .prepare('SELECT id FROM gymGrades WHERE gymId=? ORDER BY sortOrder,createdAt,id')
+        .all(gymId);
+      if (existing.length >= 40) throw new ApiError(400, '난이도는 암장당 40개까지 등록할 수 있어요.');
+      const before = input.beforeGradeId;
+      const index = before == null ? existing.length : existing.findIndex(grade => grade.id === before);
+      if (index < 0) throw new ApiError(409, '기준 난이도가 변경됐어요. 새로고침 후 다시 추가해주세요.');
+      const orderedIds = existing.map(grade => String(grade.id));
+      orderedIds.splice(index, 0, id);
       await db
         .prepare('INSERT INTO gymGrades(id,gymId,name,color,createdBy,createdAt,sortOrder) VALUES(?,?,?,?,?,?,?)')
-        .run(id, gymId, input.name, input.color, actor.id, new Date().toISOString(), Number(order?.value ?? -1) + 1);
+        .run(id, gymId, input.name, input.color, actor.id, new Date().toISOString(), index);
+      for (const [order, gradeId] of orderedIds.entries()) {
+        await db.prepare('UPDATE gymGrades SET sortOrder=? WHERE id=?').run(order, gradeId);
+        await db.prepare('UPDATE achievementConditions SET difficultyRank=? WHERE gradeId=?').run(order + 1, gradeId);
+      }
       await auth.audit(actor.id, id, 'gym.grade.create', {gymId, ...input});
     });
-    res.status(201).json({grade: {id, gymId, ...input}});
+    res.status(201).json({grade: {id, gymId, name: input.name, color: input.color}});
   });
   app.get('/api/me/climbing', async (req, res) => {
     const user = await auth.member(req);

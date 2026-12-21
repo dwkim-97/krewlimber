@@ -3,6 +3,7 @@ import type {Database} from './database';
 import type {ProgressCounts} from '../src/types';
 import {EMPTY_COUNTS} from '../src/consts/progression';
 import {gymBrand} from '../src/consts/gym-brands';
+import {climbingColor} from '../src/consts/climbing-colors';
 
 function quarterRange(quarter: string) {
   const [year, part] = quarter.split('-Q');
@@ -67,29 +68,17 @@ export async function progressionCounts(db: Database, quarter: string | null, us
     )
     .all(...visitValues);
   for (const visit of uniqueVisits) own(String(visit.userId)).participation = Number(visit.value);
-  const colors: Record<string, 'red' | 'pink' | 'purple' | 'gray'> = {
-    빨강: 'red',
-    빨간색: 'red',
-    red: 'red',
-    핑크: 'pink',
-    분홍: 'pink',
-    분홍색: 'pink',
-    pink: 'pink',
-    보라: 'purple',
-    보라색: 'purple',
-    purple: 'purple',
-    회색: 'gray',
-    gray: 'gray',
-    grey: 'gray',
-  };
   const sends = await db
     .prepare(
       `SELECT v.userId,g.name,g.brandName,d.name AS gradeName,SUM(s.count) AS value FROM climbingVisits v JOIN gyms g ON g.id=v.gymId JOIN visitSends s ON s.visitId=v.id JOIN gymGrades d ON d.id=s.gradeId${visitFilter} GROUP BY v.userId,g.name,g.brandName,d.name`
     )
     .all(...visitValues);
   for (const row of sends) {
-    const metric = colors[String(row.gradeName).replace(/\s/g, '').toLowerCase()];
-    if (metric && gymBrand(String(row.brandName || row.name))?.id === 'theclimb')
+    const metric = climbingColor(String(row.gradeName))?.id;
+    if (
+      (metric === 'red' || metric === 'pink' || metric === 'purple' || metric === 'gray') &&
+      gymBrand(String(row.brandName || row.name))?.id === 'theclimb'
+    )
       own(String(row.userId))[metric] += Number(row.value);
   }
   const meetingWhere = ["m.status='finished'"];
