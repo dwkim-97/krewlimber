@@ -3,6 +3,7 @@ import {dirname, resolve} from 'node:path';
 import express from 'express';
 import {config} from 'dotenv';
 import {createApp} from './app';
+import {migrateClubGuide} from './club-guide';
 import {openDatabase} from './db';
 import {createAccount} from './auth';
 import {openPostgresDatabase} from './database';
@@ -34,6 +35,8 @@ if (localPreview && !(await db.prepare('SELECT id FROM users WHERE username=?').
     status: 'approved',
   });
 }
+
+if (localPreview) await migrateClubGuide(db);
 
 const uploadsDir = resolve(
   process.env.UPLOADS_DIR ??

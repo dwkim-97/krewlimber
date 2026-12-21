@@ -5,7 +5,6 @@ import {
   X,
   Mountain,
   Megaphone,
-  BookOpen,
   MapPinned,
   Trophy,
   Users,
@@ -62,9 +61,6 @@ export function Layout() {
                 </NavLink>
                 <NavLink to="/notices">
                   <Megaphone size={14} aria-hidden="true" /> 공지사항
-                </NavLink>
-                <NavLink to="/guide">
-                  <BookOpen size={14} aria-hidden="true" /> 이용 안내
                 </NavLink>
                 <span className="nav-group-divider" aria-hidden="true" />
                 <NavLink to="/gyms">

@@ -6,6 +6,7 @@ import type {Notice, NoticeSummary} from '../src/types/boards';
 import type {BoardAuthorization} from './board-auth';
 import {transaction} from './database';
 import {ApiError} from './errors';
+import {CLUB_GUIDE_TITLE} from './club-guide';
 
 const noticeSchema = z.object({
   title: z.string().trim().min(1, '제목을 입력해주세요.').max(120, '제목은 120자까지 입력해주세요.'),
@@ -44,6 +45,14 @@ export function registerNoticeRoutes(app: Express, db: Database, authorization: 
       )
       .all(pattern, pattern, pageSize, (page - 1) * pageSize)) as (Omit<NoticeSummary, 'pinned'> & {pinned: number})[];
     res.json({items: rows.map(row => ({...row, pinned: Boolean(row.pinned)})), total, page, pageSize});
+  });
+
+  app.get('/api/notices/guide', async (req, res) => {
+    await authorization.member(req);
+    const notice = await db
+      .prepare('SELECT id FROM notices WHERE title=? ORDER BY pinned DESC,createdAt,id LIMIT 1')
+      .get(CLUB_GUIDE_TITLE);
+    res.json({noticeId: notice ? String(notice.id) : null});
   });
 
   app.get('/api/notices/:id', async (req, res) => {

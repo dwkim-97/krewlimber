@@ -42,8 +42,7 @@ p {
   gap: 16px;
   margin-bottom: 22px;
 }
-.page-heading h1,
-.guide-intro h1 {
+.page-heading h1 {
   font-size: clamp(26px, 2.8vw, 32px);
   line-height: 1.35;
   letter-spacing: -0.045em;
@@ -205,62 +204,6 @@ textarea {
 .dashboard-icon {
   width: 42px;
   height: 42px;
-}
-.guide-highlights {
-  padding: 24px;
-  margin: 24px 0;
-  border-radius: var(--radius);
-}
-.guide-heading h2 {
-  font-size: 22px;
-}
-.guide-heading p {
-  font-size: 14px;
-  margin: 6px 0 0;
-}
-.guide-shortcuts a {
-  padding: 16px;
-  border: 1px solid #e5e9dd;
-  transition:
-    background 150ms,
-    border-color 150ms;
-}
-.guide-shortcuts a:hover {
-  border-color: #b9c9a4;
-  background: #fbfdf6;
-}
-.guide-intro {
-  padding-top: 6px;
-}
-.guide-intro p {
-  font-size: 14px;
-}
-.guide-toc a {
-  font-size: 13px;
-  padding: 9px 14px;
-  transition: background 150ms;
-}
-.guide-toc a:hover {
-  background: #edf3e2;
-}
-.guide-sections {
-  max-width: 820px;
-}
-.guide-sections section {
-  font-size: 15px;
-  line-height: 1.9;
-}
-.guide-sections h2 {
-  font-size: 22px;
-}
-.guide-sections h3 {
-  font-size: 17px;
-}
-.guide-sections summary {
-  font-size: 14px;
-}
-.guide-source {
-  color: var(--muted);
 }
 .climbing-lead {
   font-size: 14px;
@@ -630,8 +573,7 @@ details[open] > :not(summary) {
     flex-wrap: wrap;
     margin-bottom: 18px;
   }
-  .page-heading h1,
-  .guide-intro h1 {
+  .page-heading h1 {
     font-size: 26px;
   }
   .dashboard-welcome {
@@ -666,16 +608,9 @@ details[open] > :not(summary) {
   .dashboard-links > a > svg {
     width: 16px;
   }
-  .guide-highlights,
   .climbing-panel {
     padding: 20px;
     border-radius: 12px;
-  }
-  .guide-heading h2 {
-    font-size: 20px;
-  }
-  .guide-sections section {
-    font-size: 14px;
   }
   .gyms-layout {
     gap: 20px;

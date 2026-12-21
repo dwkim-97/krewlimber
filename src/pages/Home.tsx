@@ -1,6 +1,5 @@
 import {ArrowUpRight, Award, Mountain, UserRound, Users} from 'lucide-react';
 import {Link} from 'react-router-dom';
-import {GuideHighlights} from '@/pages/Guide';
 import {TitleList} from '@/components/TitleList';
 import {ErrorNotice, Loading, TextLink} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
@@ -37,7 +36,6 @@ export function Home() {
           height={1080}
         />
       </section>
-      <GuideHighlights />
       <nav className="dashboard-links" aria-label="크루 바로가기">
         <Link to="/me?tab=climbing">
           <span className="dashboard-icon">

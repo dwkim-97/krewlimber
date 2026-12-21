@@ -2,7 +2,7 @@
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {afterEach, expect, it, vi} from 'vitest';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
-import {Notices, NoticeDetail, NoticeEditor} from '../src/pages/Notices';
+import {Notices, NoticeDetail, NoticeEditor, LegacyGuideRedirect} from '../src/pages/Notices';
 import {SessionContext} from '../src/stores/session';
 import type {User} from '../src/types';
 import type {Notice} from '../src/types/boards';
@@ -44,6 +44,7 @@ function mount(path: string, role: 'member' | 'admin') {
     <SessionContext.Provider value={{user: {...user, role}, loading: false, error: '', refresh: async () => user}}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
+          <Route path="/guide" element={<LegacyGuideRedirect />} />
           <Route path="/notices" element={<Notices />} />
           <Route path="/notices/new" element={<NoticeEditor />} />
           <Route path="/notices/:id" element={<NoticeDetail />} />
@@ -82,7 +83,7 @@ it('renders the body as plain text and hides administrator actions for members',
   );
   mount('/notices/notice', 'member');
   await screen.findByRole('heading', {name: notice.title});
-  expect(document.querySelector('.notice-body')?.textContent).toBe(notice.body);
+  await waitFor(() => expect(document.querySelector('.notice-body')?.textContent).toBe(notice.body));
   expect(document.querySelector('.notice-body img')).toBeNull();
   expect(screen.queryByRole('link', {name: '수정'})).toBeNull();
   expect(screen.queryByRole('button', {name: '삭제'})).toBeNull();
@@ -119,7 +120,7 @@ it('submits complete editor values, retains input on failure and opens the saved
   mount('/notices/new', 'admin');
   fireEvent.change(screen.getByRole('textbox', {name: '제목'}), {target: {value: notice.title}});
   fireEvent.change(screen.getByRole('textbox', {name: '본문'}), {target: {value: notice.body}});
-  fireEvent.click(screen.getByRole('checkbox', {name: '상단 고정'}));
+  fireEvent.click(screen.getByRole('radio', {name: '상단 고정'}));
   fireEvent.click(screen.getByRole('button', {name: '등록'}));
   await screen.findByRole('alert');
   expect((screen.getByRole('textbox', {name: '제목'}) as HTMLInputElement).value).toBe(notice.title);
@@ -131,4 +132,103 @@ it('submits complete editor values, retains input on failure and opens the saved
   fireEvent.click(screen.getByRole('button', {name: '등록'}));
   await screen.findByRole('heading', {name: notice.title});
   expect(screen.getByRole('link', {name: '수정'})).toBeTruthy();
+});
+
+it('renders markdown and GFM safely in the full notice body', async () => {
+  const markdown = [
+    '## 포인트 적립',
+    '',
+    '**1회 1만 원** · ~~월 1회 제한~~',
+    '',
+    '- 상한 없음',
+    '- 원할 때 환급',
+    '',
+    '| 항목 | 안내 |',
+    '| --- | --- |',
+    '| 정산 | 개인별 누적 |',
+    '',
+    '[가입 폼](https://example.com/join)',
+    '',
+    '[실행](javascript:alert%281%29)',
+    '',
+    '<script>alert(1)</script>',
+    '',
+    '<img src=x onerror=alert(1)>',
+  ].join('\n');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({notice: {...notice, body: markdown}})))
+  );
+  mount('/notices/notice', 'member');
+  expect(await screen.findByRole('heading', {name: '포인트 적립', level: 2})).toBeTruthy();
+  expect(screen.getByText('1회 1만 원').tagName).toBe('STRONG');
+  expect(screen.getByRole('table').textContent).toContain('개인별 누적');
+  expect(screen.getByRole('link', {name: '가입 폼'}).getAttribute('href')).toBe('https://example.com/join');
+  expect(screen.getByText('월 1회 제한').tagName).toBe('DEL');
+  expect(document.querySelector('.notice-body script, .notice-body img')).toBeNull();
+  expect(document.querySelector('.notice-body a[href^="javascript:"]')).toBeNull();
+});
+
+it('previews markdown while keeping the editor value and explicitly selects normal or pinned notices', async () => {
+  let submitted: unknown = null;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_path: string, init: RequestInit) => {
+      if (init.method === 'POST') submitted = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({notice}));
+    })
+  );
+  mount('/notices/new', 'admin');
+  const normal = screen.getByRole('radio', {name: '일반 공지'}) as HTMLInputElement;
+  expect(normal.checked).toBe(true);
+  fireEvent.change(screen.getByRole('textbox', {name: '제목'}), {target: {value: '이용 안내'}});
+  fireEvent.change(screen.getByRole('textbox', {name: '본문'}), {target: {value: '## 포인트\n\n**상한 없음**'}});
+  fireEvent.click(screen.getByText('미리보기'));
+  expect(await screen.findByRole('heading', {name: '포인트', level: 2})).toBeTruthy();
+  expect((screen.getByRole('textbox', {name: '본문'}) as HTMLTextAreaElement).value).toBe('## 포인트\n\n**상한 없음**');
+  fireEvent.click(screen.getByRole('radio', {name: '상단 고정'}));
+  expect(normal.checked).toBe(false);
+  fireEvent.click(normal);
+  fireEvent.click(screen.getByRole('button', {name: '등록'}));
+  await waitFor(() =>
+    expect(submitted).toEqual({title: '이용 안내', body: '## 포인트\n\n**상한 없음**', pinned: false})
+  );
+});
+
+it('redirects an old guide link to the full persisted notice and falls back to the board when absent', async () => {
+  const guide = {...notice, id: 'guide-notice', title: '크루라이머 이용 안내'};
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (path: string) =>
+        new Response(JSON.stringify(path === '/api/notices/guide' ? {noticeId: guide.id} : {notice: guide}))
+    )
+  );
+  mount('/guide#support', 'member');
+  await screen.findByRole('heading', {name: '크루라이머 이용 안내', level: 1});
+  expect(screen.queryByText('처음이라면 먼저 읽어주세요')).toBeNull();
+  cleanup();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      async (path: string) =>
+        new Response(
+          JSON.stringify(
+            path === '/api/notices/guide' ? {noticeId: null} : {items: [], total: 0, page: 1, pageSize: 10}
+          )
+        )
+    )
+  );
+  mount('/guide', 'member');
+  await screen.findByRole('heading', {name: '공지사항', level: 1});
+});
+
+it('preserves single line breaks from existing plain text notices', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({notice: {...notice, body: '일시: 토요일\n장소: 암장'}})))
+  );
+  mount('/notices/notice', 'member');
+  await screen.findByText('일시: 토요일', {exact: false});
+  expect(document.querySelector('.notice-body p br')).toBeTruthy();
 });

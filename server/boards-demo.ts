@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {migrateClubGuide, CLUB_GUIDE_TITLE} from './club-guide';
 import type {Database} from './database';
 import type {User} from '../src/types';
 import {userColumns} from './auth';
@@ -10,6 +11,7 @@ export async function seedBoardDemo(db: Database) {
     .prepare(`SELECT ${userColumns} FROM users WHERE username='test.admin' AND role='admin' AND status='approved'`)
     .get()) as unknown as User | undefined;
   if (!admin) throw new Error('Create the existing preview test accounts first.');
+  await migrateClubGuide(db);
   const audit = async (actorId: string, targetId: string, action: string, details: object) => {
     await db
       .prepare('INSERT INTO auditLog(actorId,targetId,action,details,createdAt) VALUES(?,?,?,?,?)')
@@ -99,6 +101,7 @@ export async function seedBoardDemo(db: Database) {
       '다음 모임에서 만나요',
     ];
     for (const [index, title] of topics.entries()) {
+      if (title === CLUB_GUIDE_TITLE) continue;
       const id = `22222222-2222-4222-8222-${String(index + 1).padStart(12, '0')}`;
       const time = new Date(Date.now() - index * 86400000).toISOString();
       await db

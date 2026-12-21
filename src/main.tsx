@@ -8,11 +8,10 @@ import {BingoAdmin} from '@/pages/BingoAdmin';
 import {AchievementHub} from '@/pages/AchievementHub';
 import {Gyms} from '@/pages/Gyms';
 import {ClimbingRedirect} from '@/pages/Climbing';
-import {Guide} from '@/pages/Guide';
 import {Home} from '@/pages/Home';
 import {Me} from '@/pages/Me';
 import {Members} from '@/pages/Members';
-import {Notices, NoticeDetail, NoticeEditor} from '@/pages/Notices';
+import {Notices, NoticeDetail, NoticeEditor, LegacyGuideRedirect} from '@/pages/Notices';
 import {Market, ProductDetail} from '@/pages/Market';
 import {MyOrders} from '@/pages/MyOrders';
 import {ProductCreate, ProductEdit} from '@/pages/ProductCreate';
@@ -57,7 +56,7 @@ createRoot(document.getElementById('root')!).render(
               path="guide"
               element={
                 <Protected access="member">
-                  <Guide />
+                  <LegacyGuideRedirect />
                 </Protected>
               }
             />
