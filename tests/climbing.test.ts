@@ -71,12 +71,11 @@ it('keeps records personal, validates gym grades and derives rating inputs after
         .send({...payload, sends: [{gradeId: grade.id, count: 8}]})
     ).status
   ).toBe(200);
-  expect((await a.get('/api/me/level')).body).toMatchObject({
-    level: 0,
+  expect((await a.get('/api/me/climbing-summary')).body).toMatchObject({
     inputs: {visits: 1, sends: 8},
   });
   await a.delete(`/api/me/climbing/${id}`).set('Origin', origin);
-  expect((await a.get('/api/me/level')).body.inputs.sends).toBe(0);
+  expect((await a.get('/api/me/climbing-summary')).body.inputs.sends).toBe(0);
 });
 it('lets members share gyms and grades without duplicates', async () => {
   const a = await member('one');

@@ -2,8 +2,6 @@ import type {Database} from './database';
 import {PostgresDatabase} from './database';
 import type {
   AchievementCollection,
-  ActivityCounts,
-  ActivityMetric,
   ProgressMetric,
   AdminProgression,
   Member,
@@ -37,8 +35,8 @@ async function quarters(db: Database, selected: string) {
       : "strftime('%Y',createdAt,'+9 hours') || '-Q' || ((CAST(strftime('%m',createdAt,'+9 hours') AS INTEGER)+2)/3)";
   const stored = await db
     .prepare(
-      `SELECT quarter FROM activityStats
-    UNION SELECT ${pointQuarter} AS quarter FROM (SELECT createdAt FROM pointLedger WHERE kind='grant' UNION ALL SELECT createdAt FROM marketOrders) events
+      `SELECT ${pointQuarter} AS quarter FROM (SELECT createdAt FROM pointLedger WHERE kind='grant' UNION ALL SELECT createdAt FROM marketOrders) events
+    UNION SELECT substr(scheduledOn,1,4) || '-Q' || ((CAST(substr(scheduledOn,6,2) AS INTEGER)+2)/3) AS quarter FROM meetups WHERE status='finished'
     UNION SELECT substr(visitedOn,1,4) || '-Q' || ((CAST(substr(visitedOn,6,2) AS INTEGER)+2)/3) AS quarter FROM climbingVisits`
     )
     .all();
@@ -106,15 +104,6 @@ export async function setFeaturedAchievement(db: Database, userId: string, achie
     .run(userId, achievementId);
 }
 
-export async function setActivityCounts(db: Database, userId: string, quarter: string, counts: ActivityCounts) {
-  if (!(await db.prepare('SELECT id FROM users WHERE id=?').get(userId)))
-    throw new ApiError(404, '회원을 찾을 수 없습니다.');
-  const upsert = db.prepare(`INSERT INTO activityStats(userId,quarter,metric,value) VALUES(?,?,?,?)
-    ON CONFLICT(userId,quarter,metric) DO UPDATE SET value=excluded.value`);
-  for (const metric of ACTIVITY_METRICS) await upsert.run(userId, quarter, metric.id, counts[metric.id]);
-  await clearUnearnedFeaturedAchievement(db, userId);
-}
-
 export async function clearUnearnedFeaturedAchievement(db: Database, userId: string) {
   if (!(await getAchievements(db, userId)).featuredAchievementId)
     await db.prepare('DELETE FROM featuredAchievements WHERE userId=?').run(userId);
@@ -122,7 +111,7 @@ export async function clearUnearnedFeaturedAchievement(db: Database, userId: str
 
 export async function decorateMembers(
   db: Database,
-  members: (MemberProfile & {role?: Role; points?: number; level?: number})[],
+  members: (MemberProfile & {role?: Role; points?: number})[],
   quarter: string
 ): Promise<Member[]> {
   const titlesByUser = new Map<string, TitleBadge[]>();
@@ -161,7 +150,6 @@ export async function decorateMembers(
     ...member,
     role: member.role ?? 'member',
     points: Number(member.points ?? 0),
-    level: member.level ?? 0,
     titles: titlesByUser.get(member.id) ?? [],
     featuredAchievement: featuredByUser.get(member.id) ?? null,
   }));
@@ -171,24 +159,12 @@ export async function getAdminProgression(db: Database, quarter: string): Promis
   const users = (await db
     .prepare('SELECT id,username,nickname,status FROM users ORDER BY nickname COLLATE NOCASE')
     .all()) as unknown as Omit<AdminProgression['users'][number], 'counts'>[];
-  const stats = (await db
-    .prepare('SELECT userId,metric,value FROM activityStats WHERE quarter=?')
-    .all(quarter)) as unknown as {
-    userId: string;
-    metric: ActivityMetric;
-    value: number;
-  }[];
-  const byUser = new Map<string, ActivityCounts>();
-  for (const row of stats) {
-    const counts = byUser.get(row.userId) ?? {...EMPTY_COUNTS};
-    counts[row.metric] = row.value;
-    byUser.set(row.userId, counts);
-  }
+  const counts = await progressionCounts(db, quarter, null);
   return {
     quarter,
     quarters: await quarters(db, quarter),
     metrics: ACTIVITY_METRICS,
-    users: users.map(user => ({...user, counts: byUser.get(user.id) ?? {...EMPTY_COUNTS}})),
+    users: users.map(user => ({...user, counts: counts.get(user.id) ?? {...EMPTY_COUNTS}})),
     achievements: await achievementDefinitions(db),
   };
 }

@@ -17,7 +17,7 @@ const user: User = {
   location: '판교',
   gym: '더클라임',
   grade: 'V3',
-  level: 0,
+
   role: 'member',
   status: 'pending',
   createdAt: '',

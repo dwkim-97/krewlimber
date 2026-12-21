@@ -3,9 +3,8 @@ import {useState, type FormEvent} from 'react';
 import {EmptyState, ErrorNotice, Loading} from '@/components/ui';
 import {useResource} from '@/hooks/useResource';
 import {api} from '@/apis/client';
-import type {ActivityCounts, ActivityMember, AdminProgression as ProgressionData} from '@/types';
+import type {AdminProgression as ProgressionData} from '@/types';
 import {conditionLabel} from '@/consts/achievement-conditions';
-import {ACTIVITY_METRICS} from '@/consts/progression';
 
 export function AdminProgression({mode}: {mode: 'activity' | 'achievements'}) {
   const [quarter, setQuarter] = useState('');
@@ -25,28 +24,6 @@ export function AdminProgression({mode}: {mode: 'activity' | 'achievements'}) {
     setMessage('');
     if (next === data?.quarter) resource.reload();
     else setQuarter(next);
-  }
-  async function saveCounts(event: FormEvent<HTMLFormElement>, member: ActivityMember) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const counts = Object.fromEntries(
-      ACTIVITY_METRICS.map(metric => [metric.id, Number(form.get(metric.id))])
-    ) as ActivityCounts;
-    setBusy(true);
-    setError('');
-    setMessage('');
-    try {
-      await api(`/admin/activity/${member.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({quarter: data!.quarter, counts}),
-      });
-      resource.reload();
-      setMessage('기록을 저장했습니다.');
-    } catch (error) {
-      setError(error instanceof Error ? error.message : '저장하지 못했습니다.');
-    } finally {
-      setBusy(false);
-    }
   }
   async function remove(id: string, name: string) {
     if (!window.confirm(`“${name}” 업적을 삭제할까요? 회원의 대표 선택도 해제됩니다.`)) return;
@@ -123,34 +100,19 @@ export function AdminProgression({mode}: {mode: 'activity' | 'achievements'}) {
             </label>
           </div>
           {selected ? (
-            <form key={`${data.quarter}-${selected.id}`} onSubmit={event => saveCounts(event, selected)}>
-              <div className="activity-count-grid">
+            <div>
+              <p className="market-muted">등반 기록과 종료된 번개의 참석 내역으로 자동 집계합니다.</p>
+              <dl className="activity-count-grid">
                 {data.metrics.map(metric => (
-                  <label key={metric.id}>
-                    {metric.label}
-                    <div className="number-with-unit">
-                      <input
-                        type="number"
-                        name={metric.id}
-                        defaultValue={selected.counts[metric.id]}
-                        min={0}
-                        max={1000000}
-                        step={1}
-                        required
-                      />
-                      <span>{metric.unit}</span>
-                    </div>
-                  </label>
+                  <div key={metric.id}>
+                    <dt>{metric.label}</dt>
+                    <dd>
+                      {selected.counts[metric.id].toLocaleString()} {metric.unit}
+                    </dd>
+                  </div>
                 ))}
-              </div>
-              <div className="form-footer">
-                <span>타이틀은 분기별, 업적은 누적 기록으로 계산됩니다.</span>
-                <button className="button button-dark button-small" disabled={busy}>
-                  기록 저장
-                  <Check size={16} />
-                </button>
-              </div>
-            </form>
+              </dl>
+            </div>
           ) : (
             <EmptyState title="등록된 회원이 없어요" description="회원 가입 후 기록을 입력할 수 있습니다." />
           )}

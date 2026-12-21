@@ -175,7 +175,6 @@ const staff: User = {
   username: 'crew.staff',
   nickname: '운영진',
   fullName: '운영진',
-  level: 0,
   instagramUrl: '',
   bio: '',
   location: '',

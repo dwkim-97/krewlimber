@@ -26,7 +26,6 @@ it('opens the record form from the profile menu with one page heading', async ()
   const {Me} = await import('../src/pages/Me');
   const {SessionContext} = await import('../src/stores/session');
   const user = {
-    level: 0,
     id: 'test',
     username: 'test',
     nickname: '테스트',
@@ -51,8 +50,6 @@ it('opens the record form from the profile menu with one page heading', async ()
               : url === '/api/me/climbing'
                 ? {visits: []}
                 : {
-                    level: 0,
-
                     inputs: {visits: 0, sends: 0, gyms: 0, earnedAchievements: [], byGrade: []},
                   }
           )

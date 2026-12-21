@@ -8,7 +8,6 @@ import {api} from '../src/apis/client';
 import type {User} from '../src/types';
 
 const approved: User = {
-  level: 0,
   instagramUrl: '',
   fullName: '홍길동',
   id: 'user-1',

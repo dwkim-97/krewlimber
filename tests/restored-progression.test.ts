@@ -1,3 +1,4 @@
+import {seedDemoActivity as recordActivity} from '../server/demo-records';
 import {randomUUID} from 'node:crypto';
 import {expect, it} from 'vitest';
 import {openDatabase} from '../server/db';
@@ -78,6 +79,14 @@ it.each(['sqlite', 'postgres'])(
       await db
         .prepare('INSERT INTO activityStats(userId,quarter,metric,value) VALUES(?,?,?,?)')
         .run(user.id, '2026-Q1', 'attended', 100);
+      await recordActivity(db, user.id, '2026-Q1', {
+        participation: 0,
+        hosted: 0,
+        attended: 100,
+        red: 0,
+        pink: 0,
+        purple: 0,
+      });
       const q1 = await getTitleBoard(db, '2026-Q1');
       expect(q1.categories).toHaveLength(9);
       expect(q1.categories.find(c => c.id === 'purple')!.name).toBe('보라 클래스');

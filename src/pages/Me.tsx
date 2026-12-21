@@ -3,7 +3,7 @@ import {Check, Clock3, KeyRound, LogOut, ShieldCheck, Mountain, UserRound, Award
 import {useState, type FormEvent} from 'react';
 import {useNavigate, useSearchParams} from 'react-router-dom';
 import {Climbing} from '@/pages/Climbing';
-import {LevelSummary} from '@/components/LevelSummary';
+import {ClimbingSummary} from '@/components/ClimbingSummary';
 import '@/styles/climbing.css';
 import {Achievements} from '@/components/Achievements';
 import {Avatar, ErrorNotice, PageHeading, TextLink} from '@/components/ui';
@@ -83,7 +83,7 @@ export function Me() {
           </div>
         )}
       </PageHeading>
-      {approved && <LevelSummary key={`${user.id}-${climbingRevision}`} />}
+      {approved && <ClimbingSummary key={`${user.id}-${climbingRevision}`} />}
       <div className="profile-layout">
         <aside className="profile-summary">
           <Avatar name={user.nickname} index={0} />

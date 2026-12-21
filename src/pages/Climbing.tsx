@@ -3,13 +3,10 @@ import {Link, Navigate, useSearchParams} from 'react-router-dom';
 import {api} from '@/apis/client';
 import {useResource} from '@/hooks/useResource';
 import {ErrorNotice, Loading, PageHeading} from '@/components/ui';
-import {LevelSummary} from '@/components/LevelSummary';
+import {ClimbingSummary} from '@/components/ClimbingSummary';
+import {climbingToday as today} from '@/utils/climbing-date';
 import type {Gym, Visit} from '@/types/climbing';
 import '@/styles/climbing.css';
-const today = () =>
-  new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).format(
-    new Date()
-  );
 export function ClimbingRedirect() {
   const [params] = useSearchParams();
   const next = new URLSearchParams({tab: 'climbing'});
@@ -133,7 +130,7 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
         </PageHeading>
       )}
       <p className="climbing-lead">오늘 푼 문제, 색상별 개수만 톡톡. 방문과 완등을 한 번에 기록해요.</p>
-      {!embedded && <LevelSummary key={revision} />}
+      {!embedded && <ClimbingSummary key={revision} />}
       <section className="climbing-panel" id="climbing-form">
         <h2>{edit ? '방문 기록 수정' : '오늘의 기록 남기기'}</h2>
         {catalog.loading ? (
@@ -332,14 +329,20 @@ export function Climbing({embedded = false, onRecordsChange}: {embedded?: boolea
                   ))}
                 </p>
                 {v.note && <p className="visit-note">{v.note}</p>}
-                <div className="climbing-actions">
-                  <button className="button button-outline button-small" disabled={busy} onClick={() => startEdit(v)}>
-                    수정
-                  </button>
-                  <button className="text-button" disabled={busy} onClick={() => remove(v.id)}>
-                    삭제
-                  </button>
-                </div>
+                {v.meetupId ? (
+                  <Link className="text-link" to={`/meetups/${v.meetupId}`}>
+                    번개에서 완등 기록 수정 ↗
+                  </Link>
+                ) : (
+                  <div className="climbing-actions">
+                    <button className="button button-outline button-small" disabled={busy} onClick={() => startEdit(v)}>
+                      수정
+                    </button>
+                    <button className="text-button" disabled={busy} onClick={() => remove(v.id)}>
+                      삭제
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </div>

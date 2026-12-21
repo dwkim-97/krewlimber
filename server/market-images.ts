@@ -1,9 +1,7 @@
-import {createHash} from 'node:crypto';
 import express, {type Express} from 'express';
-import sharp from 'sharp';
 import type {BoardAuthorization} from './board-auth';
 import {ApiError} from './errors';
-import {localImageStorage, type ImageStorage} from './image-storage';
+import {localImageStorage, storeImage, type ImageStorage} from './image-storage';
 
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 export function registerMarketImageRoutes(
@@ -22,23 +20,7 @@ export function registerMarketImageRoutes(
     },
     express.raw({type: [...imageTypes], limit: 4 * 1024 * 1024, inflate: false}),
     async (req, res) => {
-      if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new ApiError(400, '이미지 파일을 선택해주세요.');
-      let bytes: Buffer;
-      try {
-        const source = sharp(req.body, {limitInputPixels: 25000000, failOn: 'warning'});
-        const metadata = await source.metadata();
-        if (!['jpeg', 'png', 'webp'].includes(metadata.format)) throw new Error('Unsupported image');
-        bytes = await source
-          .rotate()
-          .resize(1800, 1800, {fit: 'inside', withoutEnlargement: true})
-          .webp({quality: 85})
-          .toBuffer();
-      } catch {
-        throw new ApiError(400, '이미지를 읽을 수 없습니다. 2,500만 화소 이하의 JPG, PNG, WebP 파일을 선택해주세요.');
-      }
-      const filename = `${createHash('sha256').update(bytes).digest('hex')}.webp`;
-      await storage.put(filename, bytes);
-      res.status(201).json({imageUrl: `/api/market/images/${filename}`});
+      res.status(201).json({imageUrl: await storeImage(req.body, storage)});
     }
   );
   app.get('/api/market/images/:filename', async (req, res) => {

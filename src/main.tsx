@@ -14,6 +14,7 @@ import {Me} from '@/pages/Me';
 import {Members} from '@/pages/Members';
 import {Notices, NoticeDetail, NoticeEditor} from '@/pages/Notices';
 import {Market, ProductDetail} from '@/pages/Market';
+import {Meetups, MeetupCreate, MeetupPage} from '@/pages/Meetups';
 import {MyOrders} from '@/pages/MyOrders';
 import {ProductCreate, ProductEdit} from '@/pages/ProductCreate';
 import {Layout} from '@/components/Layout';
@@ -90,6 +91,30 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <Protected access="member">
                   <NoticeDetail />
+                </Protected>
+              }
+            />
+            <Route
+              path="meetups"
+              element={
+                <Protected access="member">
+                  <Meetups />
+                </Protected>
+              }
+            />
+            <Route
+              path="meetups/new"
+              element={
+                <Protected access="member">
+                  <MeetupCreate />
+                </Protected>
+              }
+            />
+            <Route
+              path="meetups/:id"
+              element={
+                <Protected access="member">
+                  <MeetupPage />
                 </Protected>
               }
             />

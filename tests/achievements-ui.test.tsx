@@ -97,10 +97,8 @@ it('clears the previous account achievements when the active session changes', a
       async (url: string) =>
         new Response(
           JSON.stringify(
-            url === '/api/me/level'
+            url === '/api/me/climbing-summary'
               ? {
-                  level: 0,
-
                   inputs: {visits: 0, sends: 0, gyms: 0, earnedAchievements: [], byGrade: []},
                 }
               : {
@@ -124,7 +122,6 @@ it('clears the previous account achievements when the active session changes', a
     )
   );
   const user: User = {
-    level: 0,
     instagramUrl: '',
     fullName: '홍길동',
     id: 'a',

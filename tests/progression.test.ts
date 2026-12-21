@@ -1,3 +1,4 @@
+import {seedDemoActivity as recordActivity} from '../server/demo-records';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -5,13 +6,12 @@ import request from 'supertest';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {createApp} from '../server/app';
 import {createAccount} from '../server/auth';
-import {openDatabase, transaction} from '../server/db';
+import {openDatabase} from '../server/db';
 import {
   currentQuarter,
   getAchievements,
   getTitleBoard,
   decorateMembers,
-  setActivityCounts,
   setFeaturedAchievement,
 } from '../server/progression';
 import type {ActivityCounts, MemberProfile} from '../src/types';
@@ -28,7 +28,7 @@ async function member(username: string, status: 'approved' | 'pending' | 'suspen
   return await createAccount(db, {username, password, nickname: username, role: 'member', status});
 }
 async function record(id: string, quarter: string, counts: ActivityCounts) {
-  await transaction(db, async () => await setActivityCounts(db, id, quarter, counts));
+  await recordActivity(db, id, quarter, counts);
 }
 
 describe('quarterly titles', () => {
@@ -149,38 +149,16 @@ describe('progression API', () => {
     const regular = await login('climber');
     const admin = await login('owner');
     expect((await request(regular.app).get('/api/titles')).status).toBe(401);
-    expect(
-      (
-        await regular.agent
-          .put(`/api/admin/activity/${user.id}`)
-          .set('Origin', origin)
-          .send({quarter: '2026-Q4', counts: zero})
-      ).status
-    ).toBe(403);
-    expect(
-      (
-        await admin.agent
-          .put(`/api/admin/activity/${user.id}`)
-          .set('Origin', origin)
-          .send({quarter: '2026-Q9', counts: zero})
-      ).status
-    ).toBe(400);
-    expect(
-      (
-        await admin.agent
-          .put(`/api/admin/activity/${user.id}`)
-          .set('Origin', origin)
-          .send({quarter: '2026-Q4', counts: {...zero, red: -1}})
-      ).status
-    ).toBe(400);
-    expect(
-      (
-        await admin.agent
-          .put(`/api/admin/activity/${user.id}`)
-          .set('Origin', origin)
-          .send({quarter: '2026-Q4', counts: {...zero, red: 50}})
-      ).status
-    ).toBe(200);
+    for (const agent of [regular.agent, admin.agent])
+      expect(
+        (
+          await agent
+            .put(`/api/admin/activity/${user.id}`)
+            .set('Origin', origin)
+            .send({quarter: '2026-Q4', counts: {...zero, red: 50}})
+        ).status
+      ).toBe(404);
+    await record(user.id, '2026-Q4', {...zero, red: 50});
     expect(
       (
         await regular.agent

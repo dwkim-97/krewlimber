@@ -219,7 +219,6 @@ it('refreshes conflicting state and retains the write error through routine poll
 it('discards old member permissions after logout even if a request completes late', async () => {
   let finish: (value: Response) => void = () => {};
   const member: User = {
-    level: 0,
     instagramUrl: '',
     fullName: '회원',
     id: 'member',

@@ -17,6 +17,7 @@ export interface Gym {
   grades: GymGrade[];
 }
 export interface Visit {
+  meetupId: string | null;
   id: string;
   gymId: string;
   gymName: string;
@@ -25,8 +26,7 @@ export interface Visit {
   requestId: string;
   sends: (GymGrade & {gradeId: string; count: number})[];
 }
-export interface LevelSummaryData {
-  level: number;
+export interface ClimbingSummaryData {
   inputs: {
     visits: number;
     sends: number;

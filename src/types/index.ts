@@ -14,7 +14,6 @@ export interface Profile {
 }
 
 export interface User extends Profile {
-  level: number;
   id: string;
   username: string;
   role: Role;
@@ -30,7 +29,6 @@ export interface MemberProfile extends Profile {
 export interface Member extends MemberProfile {
   role: Role;
   points: number;
-  level: number;
   titles: TitleBadge[];
   featuredAchievement: FeaturedAchievement | null;
 }

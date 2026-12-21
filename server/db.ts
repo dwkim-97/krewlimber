@@ -1,3 +1,4 @@
+import {meetupSchema} from './meetup-schema';
 import {bingoSchema} from './bingo-schema';
 import {gymIdentity} from '../src/consts/gym-identity';
 import {mkdirSync, chmodSync} from 'node:fs';
@@ -159,6 +160,18 @@ export function openDatabase(path: string) {
     db.exec('ALTER TABLE users ADD COLUMN level INTEGER NOT NULL DEFAULT 0 CHECK(level>=0 AND level<=11);');
   db.exec(climbingSchema);
   db.exec(bingoSchema);
+  db.exec(meetupSchema);
+  if (
+    !db
+      .prepare('PRAGMA table_info(climbingVisits)')
+      .all()
+      .some(c => c.name === 'meetupId')
+  )
+    db.exec('ALTER TABLE climbingVisits ADD COLUMN meetupId TEXT REFERENCES meetups(id);');
+  db.exec(
+    'CREATE UNIQUE INDEX IF NOT EXISTS climbingVisits_meetup ON climbingVisits(meetupId,userId) WHERE meetupId IS NOT NULL;'
+  );
+
   if (
     !db
       .prepare('PRAGMA table_info(gyms)')
