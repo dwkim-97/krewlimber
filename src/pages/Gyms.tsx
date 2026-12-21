@@ -2,6 +2,7 @@ import {MapPin, Plus, Pencil, Mountain} from 'lucide-react';
 import {useCallback, useMemo, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
 import {useResource} from '@/hooks/useResource';
+import {GymDirectorySearch} from '@/components/GymDirectorySearch';
 import {ErrorNotice, Loading, PageHeading} from '@/components/ui';
 import {KakaoGymMap} from '@/components/KakaoGymMap';
 import {gymBrand} from '@/consts/gym-brands';
@@ -31,6 +32,7 @@ export function Gyms() {
   return (
     <div className="page-shell climbing-page">
       <PageHeading title="암장지도" />
+      <GymDirectorySearch gyms={gyms} />
       <p className="climbing-lead">
         우리 크루가 함께 만드는 암장지도. 누구나 장소와 난이도를 등록하고, 최신 소식을 나눌 수 있어요.
       </p>
